@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning leader and return stroke: interactive physics model</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1b;--mut:#65645f;--card:#f3f2ee;--bd:#cfcdc5;--acc:#185fa5;--red:#c44a22;--amb:#e8960f;--grid:#e3e1da}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--fg:#ecebe6;--mut:#a3a199;--card:#2a2a27;--bd:#4a4943;--acc:#6fb0ee;--red:#f08a62;--amb:#f2b04a;--grid:#34332f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 6px;font-weight:600}
+p.s{color:var(--mut);margin:0 0 12px;font-size:13px}
+.ctl{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px}
+.r{display:grid;grid-template-columns:150px 1fr 74px;gap:8px;align-items:center;font-size:13px}
+.r label{color:var(--mut)}.r output{text-align:right;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.row{grid-template-columns:1fr 1fr}}
+svg{width:100%;height:auto;display:block;background:var(--card);border-radius:8px}
+svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}
+.btns{display:flex;gap:8px;margin:8px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+#st{font-size:13px;color:var(--mut);min-height:40px;margin:2px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+.c{background:var(--card);border-radius:8px;padding:8px 10px}
+.c .l{font-size:11px;color:var(--mut)}.c .v{font-size:16px;font-weight:600}.c .t{font-size:11px;color:var(--mut)}
+h2{font-size:14px;margin:14px 0 6px}
+details{font-size:13px;color:var(--mut);margin-top:10px}details p{margin:6px 0}
+</style></head><body><main>
+<h1>Lightning leader and return stroke</h1>
+<p class="s">Physics-based model from the accompanying analysis: leader charge and voltage, ionization thresholds and distance to ground set the strike distance, leader speed and return-stroke speed. Illustrative scaling model, not a first-principles simulation.</p>
+<div class="ctl">
+<div class="r"><label>Tip voltage at 1 km</label><input type="range" id="U" min="10" max="100" step="1" value="27"><output id="Uo"></output></div>
+<div class="r"><label>Stability field E<sub>str</sub></label><input type="range" id="E" min="0.5" max="2.5" step="0.05" value="2"><output id="Eo"></output></div>
+<div class="r"><label>Air density (ionization)</label><input type="range" id="d" min="0.6" max="1.1" step="0.01" value="1"><output id="do"></output></div>
+<div class="r"><label>Tip height above ground</label><input type="range" id="h" min="0" max="100" step="1" value="85"><output id="ho"></output></div>
+<div class="r"><label>Channel radius a</label><input type="range" id="a" min="0.3" max="3" step="0.1" value="1"><output id="ao"></output></div>
+</div>
+<div class="row">
+<div><svg id="sc" viewBox="0 0 320 300" role="img" aria-label="Leader scene on a log height axis"></svg>
+<div class="btns"><button id="go">Run strike</button><button class="g" id="rs">Reset</button></div></div>
+<div><div id="st"></div>
+<div class="grid">
+<div class="c"><div class="l">Charge / current</div><div class="v" id="c1"></div><div class="t" id="c1t"></div></div>
+<div class="c"><div class="l">Tip potential now</div><div class="v" id="c2"></div><div class="t" id="c2t"></div></div>
+<div class="c"><div class="l">Streamer zone L<sub>s</sub></div><div class="v" id="c3"></div><div class="t" id="c3t"></div></div>
+<div class="c"><div class="l">Final-jump distance</div><div class="v" id="c4"></div><div class="t" id="c4t"></div></div>
+<div class="c"><div class="l">Leader speed (stepped)</div><div class="v" id="c5"></div><div class="t" id="c5t"></div></div>
+<div class="c"><div class="l">Return stroke (TL)</div><div class="v" id="c6"></div><div class="t" id="c6t"></div></div>
+<div class="c"><div class="l">Times to ground</div><div class="v" id="c7"></div><div class="t" id="c7t"></div></div>
+<div class="c"><div class="l">Ionization at E<sub>str</sub></div><div class="v" id="c8"></div><div class="t" id="c8t"></div></div>
+</div></div></div>
+<h2>Strike distance against prospective current</h2><svg id="cA" viewBox="0 0 320 190"></svg>
+<h2>Speeds against prospective current</h2><svg id="cB" viewBox="0 0 320 190"></svg>
+<h2>Townsend coefficient of air</h2><svg id="cC" viewBox="0 0 320 190"></svg>
+<details><summary>Model notes and sources</summary>
+<p>Townsend: &alpha; = A p exp(&minus;Bp/E), A = 15 /cm/Torr, B = 365 V/cm/Torr; thresholds scale with air density (E/N similarity). Leader: uniform line charge from 5 km to the tip with perfect-ground image and effective radius a; charge set by the tip voltage at 1 km. Prospective current from q<sub>l</sub> = 0.04 I<sup>2/3</sup> mC/m (fit to Petrov and Petrova, arXiv:1909.06630). Streamer zone: mean ambient field over L<sub>s</sub> equals E<sub>str</sub>. Final jump: U/h = 0.5 MV/m (Cooray, Rakov and Theethayi 2007), compared with S = 1.9 I<sup>0.9</sup> and the IEEE law 10 I<sup>0.65</sup>. Stepped-leader speed interpolated from Table 1 of Cooray and Arevalo 2017 (E<sub>str</sub> 1 to 2 MV/m, clamped outside). Return stroke: lossless transmission-line speed c&middot;sqrt(ln(2h/r<sub>s</sub>)/ln(2h/r<sub>c</sub>)) with r<sub>s</sub> = a, r<sub>c</sub> = 1 cm, and the scaling v<sub>0</sub> = 2.4&times;10<sup>7</sup> I<sup>1/3</sup> m/s. Animation: stochastic steps with length 18 m (I/30 kA)<sup>2/3</sup>; playback is time-stretched, the clock shows real time.</p>
+<p>Caveats: vertical unbranched channel, no cloud charge, no connecting leader, negative polarity only; the transmission-line speed is a horizontal-wire analogue and an upper estimate. See the PDF for derivations and references.</p></details>
+</main>
+<script>
+const $=i=>document.getElementById(i),eps0=8.854e-12,K=1/(4*Math.PI*eps0),zt=5000,c0=3e8,as=Math.asinh;
+const fmt=(v,n=2)=>{if(!isFinite(v))return'n/a';const x=Math.abs(v);return x>=1e4||(x<1e-2&&x>0)?v.toExponential(1).replace('e+','e'):(+v.toPrecision(n)).toString()};
+const F=(z,h,a)=>as((zt-z)/a)-as((h-z)/a)-as((-h-z)/a)+as((-zt-z)/a);
+function P(){const U=+$('U').value,Es=+$('E').value,rho=+$('d').value,h=30*Math.pow(10,2*$('h').value/100),a=+$('a').value;
+ const lam=U*1e6/(K*F(1000,1000,a));const I=Math.pow(lam/0.04e-3,1.5);const Ut=K*lam*F(h,h,a);return{U,Es,rho,h,a,lam,I,Ut}}
+function Ls(p,Eeff){const U=p.Ut;for(let x=.02;x<Math.min(600,p.h-1);x+=.02){if(U-K*p.lam*F(p.h-x,p.h,p.a)<Eeff*x)return x}return NaN}
+function Sfj(lam,a,Efj){for(let l=10;l<4500;l*=1.01){if(K*lam*F(l,l,a)/l<Efj)return l}return NaN}
+function vStep(I,Es){const t=Math.min(1,Math.max(0,Es-1));const v1=3.34e5*Math.pow(I/15,.485),v2=2.86e5*Math.pow(I/15,.455);return v1*Math.pow(v2/v1,t)}
+const vTL=(h,a)=>c0*Math.sqrt(Math.log(2*Math.max(h,100)/a)/Math.log(2*Math.max(h,100)/.01));
+const alpha=(E,rho)=>1.14e6*rho*Math.exp(-2.774e7*rho/E);
+function M(){const p=P(),Efj=0.5e6*p.rho,Eeff=p.Es*1e6*p.rho;p.S=Sfj(p.lam,p.a,Efj);p.L=Ls(p,Eeff);p.v=vStep(p.I,p.Es);p.vr=vTL(p.h,p.a);p.v0=2.4e7*Math.pow(p.I,1/3);p.vl=2e4*Math.pow(p.I,1/3);return p}
+/* scene */
+const ty=h=>262-215*Math.log(Math.max(h,10)/10)/Math.log(300),N=19,PX=[],PY=[];
+for(let i=0;i<N;i++){PY.push(45+i*217/(N-1));PX.push(160+11*Math.sin(i*2.3)+6*Math.sin(i*5.1+1))}
+const xAt=y=>{const f=(y-45)/217*(N-1),k=Math.max(0,Math.min(N-2,Math.floor(f))),t=f-k;return PX[k]*(1-t)+PX[k+1]*t};
+function pth(y1,y2){if(y2<=y1)return'';let d='M'+xAt(y1).toFixed(1)+' '+y1.toFixed(1);for(let i=0;i<N;i++)if(PY[i]>y1&&PY[i]<y2)d+=' L'+PX[i].toFixed(1)+' '+PY[i].toFixed(1);return d+' L'+xAt(y2).toFixed(1)+' '+y2.toFixed(1)}
+const fh=h=>h>=1000?(h/1000).toFixed(2)+' km':Math.round(h)+' m';
+const sc=$('sc');
+sc.innerHTML='<ellipse cx="160" cy="28" rx="115" ry="17" fill="var(--bd)" opacity=".5"/><text id="ct" x="160" y="32" text-anchor="middle" class="m"></text><rect x="0" y="262" width="320" height="38" fill="var(--bd)" opacity=".5"/><text x="160" y="283" text-anchor="middle" class="m">ground</text><g id="ax" class="m"></g><line id="sl" x1="50" x2="300" stroke="var(--red)" stroke-dasharray="5 4"/><text id="slt" x="206" fill="var(--red)"></text><path id="ch" fill="none" stroke="var(--mut)" stroke-width="1.5"/><g id="fan" stroke="var(--red)" stroke-width=".8" opacity=".8"></g><path id="r1" fill="none" stroke="var(--amb)" stroke-width="4" stroke-linecap="round"/><path id="r2" fill="none" stroke="#fff6e0" stroke-width="1.3"/><circle id="tip" r="4" fill="var(--red)"/><text id="tl" x="140" text-anchor="end"></text><text id="clk" x="8" y="296"></text>';
+let ax='';[[100,'100 m'],[1000,'1 km'],[3000,'3 km']].forEach(a=>{const y=ty(a[0]);ax+='<line x1="0" x2="8" y1="'+y+'" y2="'+y+'" stroke="var(--mut)"/><text x="10" y="'+(y-3)+'" class="m">'+a[1]+'</text>'});$('ax').innerHTML=ax;
+function draw(m,h,front,clk){const yT=ty(h);$('ch').setAttribute('d',pth(45,yT));
+ if(front==null){$('r1').setAttribute('d','');$('r2').setAttribute('d','');$('tip').style.display='';$('tip').setAttribute('cx',xAt(yT));$('tip').setAttribute('cy',yT);
+  let f='';for(let k=-3;k<=3;k++){const an=(-90+k*11)*Math.PI/180;f+='<line x1="'+xAt(yT)+'" y1="'+yT+'" x2="'+(xAt(yT)+14*Math.cos(an))+'" y2="'+(yT-14*Math.sin(an))+'"/>'}$('fan').innerHTML=f;
+  $('tl').setAttribute('y',Math.max(70,yT+4));$('tl').textContent='tip '+fh(h)}
+ else{const yf=Math.max(45,262-217*front),d=pth(yf,262);$('r1').setAttribute('d',d);$('r2').setAttribute('d',d);$('tip').style.display='none';$('fan').innerHTML='';$('tl').textContent=''}
+ const sy=isFinite(m.S)?ty(m.S):262;$('sl').setAttribute('y1',sy);$('sl').setAttribute('y2',sy);$('slt').setAttribute('y',sy-5);$('slt').textContent='S = '+fh(m.S);
+ $('ct').textContent='leader tip potential −'+fmt(m.Ut/1e6,3)+' MV';$('clk').textContent=clk||''}
+/* charts */
+function chart(id,o){const W=320,H=190,L=44,R=8,T=8,B=30,lx=Math.log10,xr=o.xr,yr=o.yr;
+ const fx=v=>L+((o.xl?lx(v)-lx(xr[0]):v-xr[0])/(o.xl?lx(xr[1])-lx(xr[0]):xr[1]-xr[0]))*(W-L-R),fy=v=>H-B-((lx(Math.max(v,yr[0]))-lx(yr[0]))/(lx(yr[1])-lx(yr[0])))*(H-T-B);
+ let s='';(o.bands||[]).forEach(b=>s+='<rect x="'+fx(b[0])+'" y="'+fy(b[3])+'" width="'+(fx(b[1])-fx(b[0]))+'" height="'+(fy(b[2])-fy(b[3]))+'" fill="'+b[4]+'" opacity=".25"/>');
+ o.xt.forEach(v=>s+='<line x1="'+fx(v)+'" x2="'+fx(v)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--grid)"/><text x="'+fx(v)+'" y="'+(H-B+13)+'" text-anchor="middle" class="m">'+fmt(v,3)+'</text>');
+ o.yt.forEach(v=>s+='<line y1="'+fy(v)+'" y2="'+fy(v)+'" x1="'+L+'" x2="'+(W-R)+'" stroke="var(--grid)"/><text x="'+(L-4)+'" y="'+(fy(v)+4)+'" text-anchor="end" class="m">'+fmt(v,1)+'</text>');
+ (o.vl||[]).forEach(v=>s+='<line x1="'+fx(v[0])+'" x2="'+fx(v[0])+'" y1="'+T+'" y2="'+(H-B)+'" stroke="'+v[1]+'" stroke-dasharray="4 3"/><text x="'+(fx(v[0])+3)+'" y="'+(T+10)+'" fill="'+v[1]+'">'+v[2]+'</text>');
+ o.lines.forEach(l=>s+='<polyline fill="none" stroke="'+l.c+'" stroke-width="'+(l.w||1.8)+'"'+(l.d?' stroke-dasharray="'+l.d+'"':'')+' points="'+l.p.map(q=>fx(q[0]).toFixed(1)+','+fy(q[1]).toFixed(1)).join(' ')+'"/>');
+ (o.mk||[]).forEach(q=>{if(isFinite(q[1]))s+='<circle cx="'+fx(q[0])+'" cy="'+fy(q[1])+'" r="4.5" fill="'+q[2]+'"/>'});
+ let k=0;(o.lab||[]).forEach(t=>{s+='<text x="'+(L+6)+'" y="'+(T+12+13*k)+'" fill="'+t[1]+'">'+t[0]+'</text>';k++});
+ s+='<text x="'+(L+(W-L-R)/2)+'" y="'+(H-3)+'" text-anchor="middle" class="m">'+o.xlab+'</text><text transform="translate(10 '+(T+(H-T-B)/2)+') rotate(-90)" text-anchor="middle" class="m">'+o.ylab+'</text>';$(id).innerHTML=s}
+const lg=(a,b,n)=>Array.from({length:n},(_,i)=>a*Math.pow(b/a,i/(n-1)));
+function charts(m){const Is=lg(10,150,22),Efj=0.5e6*m.rho;
+ chart('cA',{xl:1,xr:[10,150],yr:[8,400],xt:[10,20,50,100],yt:[10,20,50,100,200],xlab:'prospective peak current I (kA)',ylab:'strike distance (m)',
+  lines:[{p:Is.map(I=>[I,Sfj(0.04e-3*Math.pow(I,2/3),m.a,Efj)]).filter(q=>isFinite(q[1])),c:'var(--acc)'},{p:Is.map(I=>[I,1.9*Math.pow(I,.9)]),c:'var(--red)'},{p:Is.map(I=>[I,10*Math.pow(I,.65)]),c:'var(--mut)',d:'4 3'}],
+  mk:[[m.I,m.S,'var(--acc)']],lab:[['model (U/h = E_fj)','var(--acc)'],['Cooray et al. 1.9 I^0.9','var(--red)'],['IEEE 10 I^0.65','var(--mut)']]});
+ const Ib=lg(1,500,24);
+ chart('cB',{xl:1,xr:[1,500],yr:[1e4,1e9],xt:[1,10,100],yt:[1e4,1e5,1e6,1e7,1e8,1e9],xlab:'prospective peak current I (kA)',ylab:'speed (m/s)',
+  bands:[[5,150,9e4,2e6,'var(--acc)'],[5,150,1e8,2e8,'var(--amb)']],
+  lines:[{p:Ib.map(I=>[I,2e4*Math.cbrt(I)]),c:'var(--acc)',d:'4 3'},{p:Ib.map(I=>[I,2.4e7*Math.cbrt(I)]),c:'var(--amb)'},{p:Ib.map(I=>[I,vStep(I,m.Es)]),c:'var(--acc)'}],
+  mk:[[m.I,m.v,'var(--acc)'],[m.I,m.vr,'var(--amb)']],lab:[['leader: stepped model (line), stable scaling (dashed)','var(--acc)'],['return stroke: scaling v0 (line), TL estimate (dot)','var(--amb)']]});
+ const Es=Array.from({length:60},(_,i)=>.5+i*4.5/59);
+ chart('cC',{xl:0,xr:[0.5,5],yr:[1e-8,1e4],xt:[1,2,3,4,5],yt:[1e-6,1e-3,1,1e3],xlab:'E (MV/m)',ylab:'alpha (1/m)',
+  lines:[{p:Es.map(E=>[E,alpha(E*1e6,m.rho)]),c:'var(--acc)'}],vl:[[Math.min(4.9,m.Es*m.rho),'var(--red)','E_str'],[Math.min(4.9,3*m.rho),'var(--mut)','E_k']],
+  mk:[[Math.min(4.9,m.Es*m.rho),alpha(m.Es*m.rho*1e6,m.rho),'var(--red)']]})}
+/* readouts */
+function render(){stop();const m=M();$('Uo').textContent=m.U+' MV';$('Eo').textContent=m.Es.toFixed(2)+' MV/m';$('do').textContent=m.rho.toFixed(2);$('ho').textContent=fh(m.h);$('ao').textContent=m.a.toFixed(1)+' m';
+ $('c1').textContent=fmt(m.lam*1e3,2)+' mC/m';$('c1t').textContent='I ≈ '+fmt(m.I,3)+' kA';
+ $('c2').textContent=fmt(m.Ut/1e6,3)+' MV';$('c2t').textContent='mean field '+fmt(m.Ut/m.h/1e3,3)+' kV/m';
+ $('c3').textContent=fmt(m.L,2)+' m';$('c3t').textContent='lower bound on step';
+ $('c4').textContent=fmt(m.S,3)+' m';$('c4t').textContent='Cooray '+fmt(1.9*Math.pow(m.I,.9),3)+' · IEEE '+fmt(10*Math.pow(m.I,.65),3);
+ $('c5').textContent=fmt(m.v/1e5,2)+'e5 m/s';$('c5t').textContent='stable scaling '+fmt(m.vl/1e5,2)+'e5';
+ $('c6').textContent=fmt(m.vr/1e8,2)+'e8 m/s';$('c6t').textContent=(m.vr/c0).toFixed(2)+' c upper est. · scaling '+fmt(m.v0/1e7,2)+'e7';
+ const tl=m.h/m.v*1e3,tr=m.h/m.vr*1e6;$('c7').textContent=fmt(tl,2)+' ms';$('c7t').textContent='return stroke '+fmt(tr,2)+' µs';
+ const Eeff=m.Es*m.rho*1e6;$('c8').textContent=fmt(alpha(Eeff,m.rho),2)+' /m';$('c8t').textContent='dlnα/dlnE = '+fmt(2.774e7*m.rho/Eeff,3);
+ $('st').textContent=m.h<=m.S?'Tip is inside the final-jump distance: attachment and the return stroke follow.':'Tip is '+fh(m.h-m.S)+' above the final-jump distance; mean gap field is below the 0.5 MV/m (density-scaled) criterion.';
+ if(m.I>60||m.I<10)$('st').textContent+=' Prospective current is outside the 10–60 kA range used for the literature comparison.';
+ draw(m,m.h,null,'');charts(m)}
+/* animation */
+let raf=null;function stop(){if(raf){cancelAnimationFrame(raf);raf=null}}
+function run(){stop();const m=M(),ell=Math.max(3,18*Math.pow(m.I/30,2/3)),end=isFinite(m.S)?m.S:10;let h=m.h,t=0;const steps=[{t:0,h}];
+ while(h>end&&steps.length<5000){const tau=ell/m.v*(.7+.6*Math.random());t+=tau;h=Math.max(end,h-ell);steps.push({t,h})}
+ const T1=t,P1=2800,P2=350,P3=900,trs=m.h/m.vr*1e6,t0=performance.now();let k=0;
+ (function f(now){const e=now-t0;
+  if(e<P1){const tt=e/P1*T1;while(k<steps.length-1&&steps[k+1].t<=tt)k++;draw(m,steps[k].h,null,'t = '+(tt*1e3).toFixed(2)+' ms (leader, stretched playback)');$('st').textContent='Stepped leader descending: '+steps.length+' steps of about '+ell.toFixed(0)+' m.'}
+  else if(e<P1+P2){const q=(e-P1)/P2;draw(m,end*(1-q)+10*q,null,'final jump');$('st').textContent='Final jump and attachment.'}
+  else if(e<P1+P2+P3){const q=(e-P1-P2)/P3;draw(m,10,q,'t = '+(q*trs).toFixed(1)+' µs (return stroke)');$('st').textContent='Return stroke front climbing at about '+fmt(m.vr/1e8,2)+'e8 m/s.'}
+  else{draw(m,10,1,'return stroke complete: '+trs.toFixed(1)+' µs vs leader '+(T1*1e3).toFixed(2)+' ms');$('st').textContent='Done. Real leader descent took about '+(T1*1e3).toFixed(2)+' ms, the return stroke about '+trs.toFixed(0)+' µs.';raf=null;return}
+  raf=requestAnimationFrame(f)})(t0)}
+['U','E','d','h','a'].forEach(i=>$(i).addEventListener('input',render));$('go').onclick=run;$('rs').onclick=render;render();
+</script></body></html>
