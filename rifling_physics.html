@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifling, spin and twist rate</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f7;--ink:#17212b;--mute:#566574;--line:#c3ccd5;--brass:#c58b2a;--n:#c0332b;--spin:#1763a6;--drag:#76459b;--fr:#237a4b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131a21;--ink:#e6edf3;--mute:#9fb0bf;--line:#364552;--brass:#d6a047;--n:#ff7b72;--spin:#6cb6ff;--drag:#c79bf0;--fr:#6fd39a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,Georgia,serif}
+main{max-width:42rem;margin:auto;padding:1.2rem}
+h1{font-size:2rem;line-height:1.15}h2{font-size:1.3rem;margin-top:2.2rem;border-top:2px solid var(--brass);padding-top:.6rem}
+.eq{font-family:"Cambria Math",Cambria,serif;margin:.6rem 0 .6rem 1rem;overflow-x:auto;white-space:nowrap}
+canvas,svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.3rem 0;text-align:left}
+.ctl{display:flex;gap:.8rem;align-items:center}input{flex:1}button{font:inherit;padding:.2rem 1rem}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>How rifling spins a bullet</h1>
+<p>Helical lands inside the barrel bite into the bullet. To move forward it must follow the helix, so it rotates as it advances.</p>
+
+<h2>Torque mechanism</h2>
+<canvas id="c" width="600" height="720" aria-label="Animation of land forces and bullet rotation"></canvas>
+<div class="ctl"><button id="play">Play</button><input id="pos" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="Bullet position"></div>
+<p><small>Helix angle exaggerated to 20° (about 4.6° in the example below). Friction arrow drawn at twice scale. Slow motion, constant acceleration, fixed arrow lengths.</small></p>
+<p>The land’s driving face pushes with a normal force N. Its circumferential part spins the bullet and its axial part resists forward motion. Friction μN acts back along the groove. Summed over all lands:</p>
+<div class="eq">τ = rN(cos θ − μ sin θ) = I<sub>x</sub>α,  α = 2πa/T</div>
+
+<h2>Spin kinematics</h2>
+<p>T is the barrel length per revolution, d the diameter, v the muzzle velocity (SI units).</p>
+<div class="eq">ω = 2πv / T</div>
+<div class="eq">rpm = 60 000 v(m/s) / T(mm)</div>
+<div class="eq">tan θ = πd / T</div>
+
+<h2>Why spin is needed</h2>
+<svg viewBox="0 0 380 150" role="img" aria-label="Centre of pressure ahead of centre of gravity">
+<path d="M60 105L170 68Q215 55 250 45Q232 75 195 96L84 134Z" fill="var(--brass)"/>
+<path d="M20 120H360" stroke="var(--mute)" stroke-dasharray="4"/>
+<circle cx="142" cy="101" r="5" fill="var(--spin)"/><circle cx="192" cy="84" r="5" fill="var(--n)"/>
+<path d="M192 84V25m-6 10l6-10 6 10" fill="none" stroke="var(--n)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="13"><text x="202" y="25">air force at CP (red)</text><text x="150" y="142">CG (blue)</text><text x="300" y="112">airflow</text></g>
+</svg>
+<p>The centre of pressure sits ahead of the centre of gravity, so air tries to tumble the bullet. Spin turns that moment into precession.</p>
+
+<h2>Stability and twist rate</h2>
+<div class="eq">S = I<sub>x</sub>²ω² / (4 I<sub>y</sub> M<sub>α</sub>)</div>
+<div class="eq">M<sub>α</sub> = ½ρv²AdC<sub>Mα</sub></div>
+<p>I<sub>x</sub> and I<sub>y</sub> are the axial and transverse inertias, ρ is air density, A = πd²/4. S must exceed 1, and about 1.4 to 2 is a typical target.</p>
+<p>Miller’s estimate for jacketed lead-core bullets, with mass m in grams, d in mm, t = T/d and l = length/d:</p>
+<div class="eq">S ≈ 7.587×10⁶ m / [t²d³l(1 + l²)]</div>
+<p>Velocity correction: multiply by (v / 853 m/s)<sup>1/3</sup>.</p>
+<p>Greenhill’s older rule, with all lengths in mm and L the bullet length:</p>
+<div class="eq">T ≈ Cd² / L,  C = 150 (180 above about 853 m/s)</div>
+
+<h2>What sets the required twist</h2>
+<ul>
+<li>Longer bullets need a faster twist (smaller T). Length matters more than weight alone.</li>
+<li>Velocity nearly cancels, since ω² and the air moment both scale as v².</li>
+<li>S varies as 1/ρ, so cold, dense, sea-level air is the harder case.</li>
+<li>Low-density bullets such as solid copper are longer for the same mass and usually need more twist.</li>
+<li>Excess spin can hurt trajectory following and magnifies mass imbalance.</li>
+</ul>
+
+<h2>Worked example</h2>
+<p>7.82 mm bullet, 10.9 g, 31.0 mm long, T = 305 mm, v = 823 m/s: S ≈ 1.7 and spin is about 162 000 rpm. At an assumed peak acceleration of 1.5×10⁶ m/s², α ≈ 3×10⁷ rad/s², τ ≈ 2 N·m and the total sideways force is about 600 N.</p>
+
+<h2>Typical twist rates</h2>
+<table>
+<tr><th>Cartridge</th><th>One turn in (mm)</th></tr>
+<tr><td>.22 LR</td><td>406</td></tr>
+<tr><td>9 mm Luger</td><td>about 250</td></tr>
+<tr><td>.45 ACP</td><td>406</td></tr>
+<tr><td>.223 / 5.56</td><td>178 to 305</td></tr>
+<tr><td>6.5 Creedmoor</td><td>203</td></tr>
+<tr><td>.308 Winchester</td><td>254 to 305</td></tr>
+<tr><td>.50 BMG</td><td>381</td></tr>
+</table>
+<p><small>Common values; they vary by manufacturer.</small></p>
+</main>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),pos=document.getElementById('pos'),btn=document.getElementById('play');
+const th=20*Math.PI/180,T=Math.tan(th),mu=.15,gap=Math.PI/3,S=60;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+function line(x1,y1,x2,y2,col,w){g.strokeStyle=css(col);g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+function arrow(x,y,dx,dy,col){const a=Math.atan2(dy,dx),X=x+dx,Y=y+dy;line(x,y,X,Y,col,3);
+ for(const s of[-.5,.5])line(X,Y,X-11*Math.cos(a+s),Y-11*Math.sin(a+s),col,3)}
+function text(s,x,y,col){g.fillStyle=css(col);g.font='20px Georgia';g.fillText(s,x,y)}
+function draw(){
+ const u=+pos.value,X=6*u*u,L=2.5;
+ g.clearRect(0,0,600,720);
+ text('Unrolled bore surface (shaded: bullet)',10,24,'--ink');
+ g.save();g.beginPath();g.rect(0,40,600,320);g.clip();
+ g.globalAlpha=.3;g.fillStyle=css('--brass');g.fillRect(40+X*S,40,L*S,320);g.globalAlpha=1;
+ for(let k=-8;k<9;k++){const y=360-k*gap*S;line(0,y+40*T,600,y-560*T,'--line',8)}
+ const ax=X+L/2,k=Math.round((2.2-ax*T)/gap),x=40+ax*S,y=360-(ax*T+k*gap)*S,N=110;
+ const nx=-N*Math.sin(th),ny=-N*Math.cos(th);
+ arrow(x,y,nx,ny,'--n');arrow(x,y,0,ny,'--spin');arrow(x,y,nx,0,'--drag');
+ arrow(x,y,-2*mu*N*Math.cos(th),2*mu*N*T*Math.cos(th),'--fr');
+ text('N',x+nx-22,y+ny,'--n');text('N cos θ',x+8,y+ny,'--spin');
+ text('N sin θ',x+nx-75,y-6,'--drag');text('μN',x-55,y+32,'--fr');
+ g.restore();
+ text('End view: forces add to a torque',10,400,'--ink');
+ const cx=300,cy=565,r=100,phi=X*T;
+ g.fillStyle=css('--brass');g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+ for(let i=0;i<6;i++){const q=phi+i*gap,co=Math.cos(q),si=-Math.sin(q);
+  line(cx+88*co,cy+88*si,cx+112*co,cy+112*si,'--mute',10);
+  arrow(cx+r*co,cy+r*si,55*si,-55*co,'--spin')}
+ line(cx,cy,cx+80*Math.cos(phi),cy-80*Math.sin(phi),'--ink',3);
+}
+let on=false,last;
+function tick(t){if(!on)return;pos.value=(+pos.value+(t-(last??t))/5000)%1;last=t;draw();requestAnimationFrame(tick)}
+function set(v){on=v;last=undefined;btn.textContent=v?'Pause':'Play';if(v)requestAnimationFrame(tick)}
+btn.onclick=()=>set(!on);
+pos.oninput=()=>{set(false);draw()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)set(true);
+</script>
+</body>
+</html>
