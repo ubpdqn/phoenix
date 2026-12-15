@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Droplet impact and spreading</title>
+<meta name="claude:search" content="Interactive physics explainer and simulator of a water drop hitting a flat surface. Sliders for temperature, drop size, fall height and contact angle drive an animation of the drop spreading, live plots of diameter and contact-line speed, dimensionless numbers, and notes on assumptions, splashing, fingering, air entrapment and recoil. Also known as drop impact, wetting and spreading factor calculator.">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2330;--mut:#5d6677;--card:#fff;--bd:#d9dce3;--ac:#1f6fd1;--w:rgba(40,125,225,.78);--g:#8b7d6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--fg:#e8eaf0;--mut:#9aa3b5;--card:#1d222b;--bd:#343b48;--ac:#6aa8ff;--w:rgba(90,160,245,.8);--g:#9a8c78}}
+:root[data-theme="dark"]{--bg:#14171d;--fg:#e8eaf0;--mut:#9aa3b5;--card:#1d222b;--bd:#343b48;--ac:#6aa8ff;--w:rgba(90,160,245,.8);--g:#9a8c78}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.2em 0 .4em}p{margin:.5em 0}
+.sub{color:var(--mut);margin:0 0 .8em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
+label{display:block;font-size:.88rem}label b{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.9rem}.chk label{display:flex;gap:6px;align-items:center}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.met div{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.78rem;color:var(--mut)}
+.met b{display:block;font-size:1.05rem;color:var(--fg);font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;padding:5px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+.bar input[type=range]{flex:1;min-width:120px}
+.ro{font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.warn{color:#c0502d;font-size:.88rem;min-height:1.2em}
+details{border-top:1px solid var(--bd);padding:6px 0}summary{cursor:pointer;font-weight:600}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--bg);border-radius:6px;padding:6px 8px;overflow-x:auto;white-space:pre;margin:6px 0}
+table{border-collapse:collapse;font-size:.84rem;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:4px 7px;text-align:left}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+</style></head><body><main>
+<h1>Impact and spreading of a water droplet</h1>
+<p class="sub">A drop hits a dry, smooth, flat surface. Change the water, the drop and the surface and watch how fast and how far it spreads. Deposition regime only (no splash).</p>
+
+<div class="card"><div class="ctl" id="ctl"></div>
+<div class="chk"><label><input type="checkbox" id="dyn"> dynamic contact angle</label><label><input type="checkbox" id="cmp"> compare 20°, 70°, 110°</label></div></div>
+
+<div class="card"><div class="met" id="met"></div><div class="warn" id="warn"></div></div>
+
+<div class="card"><canvas id="an"></canvas>
+<div class="bar"><button id="pl">Pause</button><button id="rp">Replay</button>
+<label style="flex:0 0 130px">speed <b id="spv">1×</b><input type="range" id="sp" min="0.1" max="2" step="0.1" value="1"></label>
+<input type="range" id="sc" min="0" max="1000" value="0" aria-label="time"></div>
+<div class="ro" id="ro"></div>
+<p class="ro">Schematic side view, not to scale vertically. The early stage follows Wagner’s r = √(3RVt); then the disc model takes over. Blue region = liquid.</p></div>
+
+<div class="g2"><div class="card"><b>Diameter D(t)/D₀</b><canvas id="c1"></canvas></div>
+<div class="card"><b>Contact-line speed (m/s)</b><canvas id="c2"></canvas></div></div>
+<div class="card"><b>Maximum spreading vs Weber number</b> (this liquid and drop size, impact speed varied)<canvas id="c3"></canvas>
+<p class="ro">Solid: disc model. Dashed: energy balance. Dotted: Laan scaling (no wetting). Dot: current drop.</p></div>
+
+<div class="card"><h2 style="margin-top:0">The physics</h2>
+<details open><summary>Dimensionless numbers</summary><table>
+<tr><th>Number</th><th>Definition</th><th>Meaning</th></tr>
+<tr><td>We</td><td>ρV²D/σ</td><td>inertia vs surface tension</td></tr>
+<tr><td>Re</td><td>ρVD/μ</td><td>inertia vs viscosity</td></tr>
+<tr><td>Oh</td><td>μ/√(ρσD) = √We/Re</td><td>viscosity vs √(inertia × capillarity); independent of speed</td></tr>
+<tr><td>Ca</td><td>μV/σ = We/Re</td><td>viscous stress vs capillary pressure</td></tr>
+<tr><td>Bo</td><td>ρgD²/σ</td><td>gravity vs surface tension</td></tr>
+<tr><td>K</td><td>√We·Re^¼</td><td>rough splash indicator; K ≳ 58 suggests splashing (Mundo et al.)</td></tr>
+<tr><td>β</td><td>D_max/D₀</td><td>spreading factor</td></tr></table></details>
+<details><summary>Wetting</summary><p>Young: cos θₑ = (σ_SV − σ_SL)/σ. Wetting enters the energy through the wetted area, −σ cos θ per unit area. A fast contact line looks less wettable; the dynamic option uses Jiang et al.:</p>
+<div class="eq">cos θd = cos θe − (1 + cos θe)·tanh(4.96·Ca_cl^0.702),  Ca_cl = μU/σ</div></details>
+<details><summary>Early stage (Wagner)</summary><p>For t·V/R ≲ 0.3 the flow is inertial and independent of wetting: contact radius r = √(3RVt), speed ṙ = ½√(3RV/t), which exceeds V for t &lt; 3R/(4V) and diverges at t → 0.</p></details>
+<details><summary>Maximum spread: energy balance</summary>
+<div class="eq">KE₀ = (π/12)ρD³V²     SE₀ = πD²σ
+SE_max = (π/4)D_m²σ(1 − cos θa)
+W_visc ≈ (π/3)ρV²D·D_m²/√Re
+β = √[(We + 12) / (3(1 − cos θa) + 4We/√Re)]</div>
+<p>Less accurate at large We: data follow roughly We^¼ and Re^⅕ (Clanet; Eggers; Laan: β = Re^⅕·P^½/(1.24 + P^½), P = We·Re^−⅖), because energy is stored in a rim and the boundary layer grows in time.</p></details>
+<details><summary>The disc model behind the animation</summary>
+<p>A disc of radius r and height h = 4R³/(3r²) (volume conservation) with flow u_ρ = ṙρ/r, u_z = −2ṙz/r. In units R = V = ρ = 1, σ̃ = 2/We, ν̃ = 2/Re:</p>
+<div class="eq">m(r) = π/3 + (4π/3)h³        U(r) = σ̃π[r²(1 − cos θ) + 8/(3r)]
+F = k·π·ν̃·r²·ṙ / (2δ),   δ = min(√(ν̃(t + 0.05)), h)
+m·r̈ + ½m′·ṙ² = −U′ − F</div>
+<p>Start: r = 1 with all kinetic energy in the lateral flow; stop at ṙ = 0. The factor k (default 3) was tuned so β matches the energy-balance formula for We ≈ 10–500, Re ≈ 10³–10⁴, so this is a calibrated reduced model, not validated against experiment.</p></details>
+<details><summary>Simplifying assumptions</summary><p>Axisymmetric; smooth, rigid, dry, uniform surface with a single contact angle (no hysteresis or roughness); incompressible Newtonian liquid; spherical drop at impact; isothermal, no surfactants; passive gas; gravity negligible (Bo ≲ 1); uniform-thickness disc with no rim; viscous loss through a calibrated boundary-layer term; spreading ends at the first velocity reversal. Best range: 20° ≲ θ ≲ 150°, 5 ≲ We ≲ few hundred, 10³ ≲ Re ≲ 10⁴.</p></details>
+<details><summary>What is left out</summary>
+<p><b>Splashing.</b> Above a threshold speed the lamella breaks into secondary drops (prompt splash from the thin jet, or corona splash from a raised sheet). It depends on We, Oh, roughness and ambient gas pressure; the energy balance fails once liquid leaves the lamella.</p>
+<p><b>Fingering.</b> The rim decelerates strongly (Rayleigh–Taylor) and is a liquid cylinder (Rayleigh–Plateau), so azimuthal fingers grow, favoured by high We, high θ and roughness. An axisymmetric model cannot represent them.</p>
+<p><b>Air entrapment.</b> The gas film under the drop is squeezed into a dimple of height H/R ~ St^⅔ (St = μ_gas/(ρVR)); contact starts at a ring and traps a bubble. First contact is not the point contact assumed here.</p>
+<p><b>Recoil.</b> After maximum spread the receding angle and pinning decide the outcome: pinned drops oscillate to a spherical cap; low-hysteresis hydrophobic surfaces retract (Taylor–Culick speed √(2σ/(ρh))) and may rebound, contact time ≈ 2.6√(ρR³/σ). Not modelled.</p>
+<p>Also omitted: compressibility at first contact, evaporation and Marangoni flow, porous substrates, non-Newtonian liquids, oblique impact.</p></details>
+<details><summary>References</summary><p>Wagner 1932; Pasandideh-Fard et al., Phys. Fluids 8, 650 (1996); Clanet et al., J. Fluid Mech. 517, 199 (2004); Eggers et al., Phys. Fluids 22, 062101 (2010); Laan et al., Phys. Rev. Applied 2, 044018 (2014); Jiang et al., J. Colloid Interface Sci. 69, 74 (1979); Mundo et al., Int. J. Multiphase Flow 21, 151 (1995); Josserand &amp; Thoroddsen, Annu. Rev. Fluid Mech. 48, 365 (2016).</p></details></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,G=9.81;
+const sigW=T=>{const x=1-T/647.096;return .2358*Math.pow(x,1.256)*(1-.625*x)};
+const muW=T=>2.414e-5*Math.pow(10,247.8/(T-140));
+const rhoW=T=>{const t=T-273.15;return(999.83952+16.945176*t-7.9870401e-3*t*t-46.170461e-6*t**3+105.56302e-9*t**4-280.54253e-12*t**5)/(1+16.87985e-3*t)};
+const defs=[["T","temperature",20,0,90,1,"°C"],["D","drop diameter",2.5,1,4,.1," mm"],["H","fall height",5,1,30,1," cm"],["th","contact angle θ",70,10,160,5,"°"],["k","viscous factor k",3,1,5,.5,""]];
+const P={};
+$("ctl").innerHTML=defs.map(d=>`<label>${d[1]} <b id="v${d[0]}"></b><input type="range" id="${d[0]}" min="${d[3]}" max="${d[4]}" step="${d[5]}" value="${d[2]}"></label>`).join("");
+function sim(we,re,th,k,dyn){
+ const sg=2/we,nu=2/re,ce=Math.cos(th*PI/180),ca0=we/re,t0=.05;
+ const h=r=>4/(3*r*r),m=r=>PI/3+4*PI/3*Math.pow(h(r),3),dm=r=>-512*PI/(27*Math.pow(r,7));
+ const a=(t,r,v)=>{const c=dyn?ce-(ce+1)*Math.tanh(4.96*Math.pow(ca0*Math.max(v,0),.702)):ce,d=Math.min(Math.sqrt(nu*(t+t0)),h(r));
+  return(-sg*PI*(2*r*(1-c)-8/(3*r*r))-k*PI*nu*r*r*v/(2*d)-.5*dm(r)*v*v)/m(r)};
+ let t=0,r=1,v=Math.sqrt((4*PI/3)/m(1));const dt=.002,R=[r],V=[v];
+ for(let i=0;i<30000;i++){
+  const k1r=v,k1v=a(t,r,v),k2r=v+dt/2*k1v,k2v=a(t+dt/2,r+dt/2*k1r,k2r),k3r=v+dt/2*k2v,k3v=a(t+dt/2,r+dt/2*k2r,k3r),k4r=v+dt*k3v,k4v=a(t+dt,r+dt*k3r,k4r);
+  r+=dt/6*(k1r+2*k2r+2*k3r+k4r);v+=dt/6*(k1v+2*k2v+2*k3v+k4v);t+=dt;
+  if(r<.3||isNaN(r))break;R.push(r);V.push(Math.max(v,0));if(v<=0)break}
+ return{R,V,dt,n:R.length,tmax:(R.length-1)*dt,beta:R[R.length-1]}}
+const at=(s,arr,t)=>{const x=Math.min(Math.max(t/s.dt,0),s.n-1),i=Math.floor(x),j=Math.min(i+1,s.n-1);return arr[i]+(arr[j]-arr[i])*(x-i)};
+const pf=(we,re,th)=>Math.sqrt((we+12)/(3*(1-Math.cos(th*PI/180))+4*we/Math.sqrt(re)));
+const laan=(we,re)=>{const p=we*Math.pow(re,-.4);return Math.pow(re,.2)*Math.sqrt(p)/(1.24+Math.sqrt(p))};
+let S,angs,tau=-1.5,playing=true,total=1,hold=0;
+function update(){
+ for(const d of defs){P[d[0]]=+$(d[0]).value;$("v"+d[0]).textContent=P[d[0]]+d[6]}
+ P.dyn=$("dyn").checked;P.cmp=$("cmp").checked;
+ const T=P.T+273.15,rho=rhoW(T),mu=muW(T),sg=sigW(T),d=P.D*1e-3,R0=d/2,V0=Math.sqrt(2*G*P.H/100);
+ const we=rho*V0*V0*d/sg,re=rho*V0*d/mu,Oh=Math.sqrt(we)/re,K=Math.sqrt(we)*Math.pow(re,.25);
+ Object.assign(P,{rho,mu,sg,d,R0,V0,we,re});
+ angs=P.cmp?[20,70,110]:[P.th];S=angs.map(a=>sim(we,re,a,P.k,P.dyn));
+ const s=S[P.cmp?1:0],a=angs[P.cmp?1:0],ms=R0/V0*1000;
+ const f=(l,v)=>`<div>${l}<b>${v}</b></div>`;
+ $("met").innerHTML=f("We",we.toFixed(1))+f("Re",Math.round(re))+f("Oh",Oh.toExponential(1))+f("Ca",(we/re).toFixed(4))+f("Bo",(rho*G*d*d/sg).toFixed(2))+f("K",K.toFixed(0))+f("impact speed",V0.toFixed(2)+" m/s")+f("β max, model"+(P.cmp?" (70°)":""),s.beta.toFixed(2))+f("β, energy balance",pf(we,re,a).toFixed(2))+f("β, Laan",laan(we,re).toFixed(2))+f("time to max",(s.tmax*ms).toFixed(1)+" ms");
+ $("warn").textContent=(K>58?"K above about 58: splashing likely, so the model does not apply. ":"")+(re<1000?"Re below 1000: viscous factor k is unverified here. ":"")+(we<5||we>500?"We outside 5–500: treat results as extrapolation. ":"");
+ total=1/3+Math.max(...S.map(x=>x.tmax))+.3;tau=-1.5;hold=0;draw3();
+}
+function sizeCv(c,hr){const w=c.clientWidth,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=Math.round(w*hr*dpr);c.style.height=Math.round(w*hr)+"px";const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return[x,w,w*hr]}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function blob(c,x,gy,s,hw,hg,n,b){c.beginPath();for(let i=0;i<=90;i++){const q=i/90*2*PI,co=Math.cos(q),si=Math.sin(q);
+ const px=hw*Math.sign(co)*Math.pow(Math.abs(co),2/n),py=b+hg/2+hg/2*Math.sign(si)*Math.pow(Math.abs(si),2/n);
+ i?c.lineTo(x+px*s,gy-py*s):c.moveTo(x+px*s,gy-py*s)}c.closePath();c.fill();c.stroke()}
+function state(s,t){ // returns hw,hg,n,base,c(contact radius),speed
+ if(t<0)return{hw:1,hg:2,n:2,b:-t,c:0,u:0};
+ if(t<1/3){const q=t*3;return{hw:1,hg:2-(2-4/3)*q,n:2+q,b:0,c:Math.sqrt(3*t),u:.5*Math.sqrt(3/Math.max(t,1e-4))}}
+ const u=t-1/3;const r=at(s,s.R,u);return{hw:r,hg:4/(3*r*r),n:3,b:0,c:r,u:at(s,s.V,u)}}
+function draw3(){
+ const[c,w,h]=sizeCv($("an"),P.cmp?.42:.5),np=angs.length,pw=w/np;let rm=1.3;for(const s of S)rm=Math.max(rm,s.beta*1.05);
+ const sc=Math.min(pw*.47/rm,h*.8/3.6),gy=h-14;
+ c.clearRect(0,0,w,h);c.strokeStyle=css("--fg");c.lineWidth=1;c.fillStyle=css("--w");
+ for(let i=0;i<np;i++){const x=pw*(i+.5),st=state(S[i],tau);
+  c.save();c.fillStyle=css("--g");c.fillRect(x-pw/2+4,gy,pw-8,6);c.restore();
+  c.fillStyle=css("--w");blob(c,x,gy,sc,st.hw,st.hg,st.n,st.b);
+  if(st.c>0){c.save();c.strokeStyle="#e0702b";c.lineWidth=3;c.beginPath();c.moveTo(x-st.c*sc,gy-1);c.lineTo(x+st.c*sc,gy-1);c.stroke();c.restore()}
+  c.fillStyle=css("--mut");c.font="12px system-ui";c.textAlign="center";c.fillText("θ = "+angs[i]+"°"+(P.dyn?" (dynamic)":""),x,16)}
+ const ms=P.R0/P.V0*1000,s=S[P.cmp?1:0],st=state(s,tau);
+ $("ro").textContent=`t = ${(tau*ms).toFixed(2)} ms after contact   D/D₀ = ${(Math.max(st.c,1)>1||tau>=1/3?st.hw:1).toFixed(2)}   contact-line speed = ${(st.u*P.V0).toFixed(2)} m/s`+(tau<0?"   (falling)":"");
+ $("sc").value=Math.round((tau+1.5)/(total+1.5)*1000);
+ charts();
+}
+function plot(cv,series,xmax,ymax,xl,mk,logx,x0){
+ const[c,w,h]=sizeCv(cv,.55),L=40,B=24,T=8,Rr=8;c.clearRect(0,0,w,h);c.font="11px system-ui";c.fillStyle=css("--mut");c.strokeStyle=css("--bd");
+ const X=x=>L+(logx?(Math.log(x)-Math.log(x0))/(Math.log(xmax)-Math.log(x0)):(x-(x0||0))/(xmax-(x0||0)))*(w-L-Rr),Y=y=>h-B-y/ymax*(h-B-T);
+ c.beginPath();c.moveTo(L,T);c.lineTo(L,h-B);c.lineTo(w-Rr,h-B);c.stroke();c.textAlign="right";
+ for(let i=0;i<=4;i++){const v=ymax*i/4;c.fillText(v.toFixed(ymax<10?1:0),L-4,Y(v)+4)}
+ c.textAlign="center";c.fillText(xl,(L+w)/2,h-4);
+ if(logx)[3,10,30,100,300].forEach(v=>{if(v>x0&&v<xmax)c.fillText(v,X(v),h-B+12)});else for(let i=0;i<=4;i++)c.fillText((xmax*i/4).toFixed(xmax<10?1:0),X(xmax*i/4),h-B+12);
+ for(const s of series){c.strokeStyle=s.col;c.fillStyle=s.col;c.lineWidth=2;c.setLineDash(s.dash||[]);if(s.dot){c.beginPath();c.arc(X(s.x[0]),Y(s.y[0]),5,0,2*PI);c.fill();continue}
+  c.beginPath();s.x.forEach((x,i)=>i?c.lineTo(X(x),Y(s.y[i])):c.moveTo(X(x),Y(s.y[i])));c.stroke()}
+ c.setLineDash([]);if(mk!=null){c.strokeStyle=css("--mut");c.lineWidth=1;c.beginPath();c.moveTo(X(mk),T);c.lineTo(X(mk),h-B);c.stroke()}}
+const cols=["#1f6fd1","#2a9d5b","#d1495b"];
+function charts(){
+ const ms=P.R0/P.V0*1000,tm=Math.max(...S.map(s=>s.tmax*ms)),mk=Math.min(Math.max(tau-1/3,0)*ms,tm);
+ const col=i=>P.cmp?cols[i]:cols[0],ser=f=>S.map((s,i)=>{const x=[],y=[];for(let j=0;j<s.n;j+=Math.max(1,Math.floor(s.n/150))){x.push(j*s.dt*ms);y.push(f(s,j))}return{x,y,col:col(i)}});
+ plot($("c1"),ser((s,j)=>s.R[j]),tm,Math.ceil(Math.max(...S.map(s=>s.beta))),"time after end of Wagner stage (ms)",mk);
+ plot($("c2"),ser((s,j)=>s.V[j]*P.V0),tm,Math.max(...S.map(s=>s.V[0]*P.V0))*1.05,"time after end of Wagner stage (ms)",mk);
+}
+function chart3(){
+ const th=P.cmp?70:P.th,ws=[],bm=[],bp=[],bl=[];
+ for(let i=0;i<=16;i++){const V=.2+i*.2,we=P.rho*V*V*P.d/P.sg,re=P.rho*V*P.d/P.mu;ws.push(we);bm.push(sim(we,re,th,P.k,P.dyn).beta);bp.push(pf(we,re,th));bl.push(laan(we,re))}
+ const cur=sim(P.we,P.re,th,P.k,P.dyn).beta;
+ plot($("c3"),[{x:ws,y:bp,col:css("--mut"),dash:[6,4]},{x:ws,y:bl,col:"#2a9d5b",dash:[2,3]},{x:ws,y:bm,col:"#1f6fd1"},{x:[P.we],y:[cur],col:"#d1495b",dot:1}],ws[ws.length-1],Math.ceil(Math.max(...bm,...bp)),"We"+(P.cmp?" (θ = 70°)":""),null,true,ws[0])}
+let last=0;
+function frame(t){const dt=Math.min((t-last)/1000,.1);last=t;
+ if(playing){const rate=(total+1.5)/6*(+$("sp").value);
+  if(tau>=total){hold+=dt;if(hold>1){tau=-1.5;hold=0}}else tau=Math.min(tau+dt*rate,total);draw3()}
+ requestAnimationFrame(frame)}
+$("ctl").addEventListener("input",()=>{update();chart3()});$("dyn").onchange=$("cmp").onchange=()=>{update();chart3()};
+$("sp").oninput=()=>$("spv").textContent=(+$("sp").value).toFixed(1)+"×";
+$("pl").onclick=()=>{playing=!playing;$("pl").textContent=playing?"Pause":"Play"};
+$("rp").onclick=()=>{tau=-1.5;hold=0;playing=true;$("pl").textContent="Pause"};
+$("sc").oninput=()=>{playing=false;$("pl").textContent="Play";tau=-1.5+$("sc").value/1000*(total+1.5);draw3()};
+addEventListener("resize",()=>{draw3();chart3()});
+update();chart3();requestAnimationFrame(frame);
+</script></body></html>
