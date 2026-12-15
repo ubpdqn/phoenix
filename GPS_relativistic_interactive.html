@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS clocks: gravity against motion</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--mute:#5b6678;--line:#d5dbe4;--gr:#2563c9;--sr:#c8471f;--net:#16202e;--ok:#1d8a5a;--grid:#e3e8ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1622;--card:#172131;--ink:#e6ebf3;--mute:#98a4b8;--line:#2a3750;--gr:#6aa2ff;--sr:#ff8a63;--net:#e6ebf3;--ok:#4fd18f;--grid:#223049}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .3em}
+h2{font-size:1.3rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+p{margin:.6em 0;max-width:68ch}
+.sub{color:var(--mute);font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.ctl{display:grid;grid-template-columns:1fr;gap:10px;font-family:system-ui,sans-serif;font-size:.92rem}
+.ctl label{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:10px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%}
+.chk{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-family:system-ui,sans-serif;font-size:.85rem;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gr);outline-offset:2px}
+.eq{font-family:"Cambria Math","STIX Two Math",Georgia,serif;background:var(--card);border-left:3px solid var(--gr);padding:8px 14px;margin:10px 0;overflow-x:auto;white-space:pre;font-size:1rem}
+.step{font-family:"Cambria Math","STIX Two Math",Georgia,serif;margin:.35em 0;overflow-x:auto}
+.step b{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--mute);font-weight:600;margin-right:6px}
+.res{display:inline-block;padding:1px 8px;border-radius:5px;font-weight:700;font-family:system-ui,sans-serif;font-size:.95rem}
+.res.gr{background:color-mix(in srgb,var(--gr) 18%,transparent);color:var(--gr)}
+.res.sr{background:color-mix(in srgb,var(--sr) 18%,transparent);color:var(--sr)}
+.res.net{background:color-mix(in srgb,var(--net) 14%,transparent)}
+table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mute);font:11px system-ui,sans-serif}
+svg .t{fill:var(--ink)}
+.fig{margin:10px 0}
+.cap{font-family:system-ui,sans-serif;font-size:.82rem;color:var(--mute)}
+.big{font-family:system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.big div{flex:1 1 130px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+.big small{display:block;color:var(--mute);font-size:.78rem}
+.big strong{font-size:1.25rem}
+ul{padding-left:1.2em;max-width:68ch}
+</style>
+</head>
+<body>
+<main>
+<h1>GPS clocks: gravity against motion</h1>
+<p class="sub">A satellite clock runs fast because it sits high in Earth’s gravity well, and slow because it moves quickly. Move the sliders and watch the two effects trade off.</p>
+
+<div class="card ctl" role="group" aria-label="Controls">
+  <label>Orbit altitude <input id="alt" type="range" min="300" max="40000" step="50" value="20184"><output id="altO"></output></label>
+  <label>Ground latitude <input id="lat" type="range" min="0" max="90" step="1" value="0"><output id="latO"></output></label>
+  <label>Elapsed time <input id="tm" type="range" min="0" max="24" step="0.25" value="24"><output id="tmO"></output></label>
+  <div class="chk"><input id="corr" type="checkbox" checked><label for="corr" style="display:inline">Apply the relativistic clock correction</label>
+    <span style="flex:1"></span>
+    <button id="pISS">ISS</button><button id="pX">Zero-crossing</button><button id="pGPS">GPS</button><button id="pGEO">Geostationary</button></div>
+</div>
+
+<div class="big" aria-live="polite">
+  <div><small>Gravity (GR)</small><strong id="kGR" style="color:var(--gr)"></strong></div>
+  <div><small>Motion (SR)</small><strong id="kSR" style="color:var(--sr)"></strong></div>
+  <div><small>Net offset</small><strong id="kNet"></strong></div>
+  <div><small>Position error at chosen time</small><strong id="kErr"></strong></div>
+</div>
+
+<h2>The idea</h2>
+<p>Outside a spherical mass, a clock at radius <i>r</i> moving at speed <i>v</i> ticks at a rate, relative to coordinate time, of:</p>
+<div class="eq">dτ/dt ≈ 1 − GM/(r c²) − v²/(2c²)
+         gravity      motion</div>
+<p>Comparing satellite (radius <i>a</i>, speed v<sub>s</sub>) with a ground clock (radius <i>R</i>, speed v<sub>g</sub>), and dropping terms of order 10⁻¹⁹:</p>
+<div class="eq">Δ<sub>GR</sub> = (GM/c²)(1/R − 1/a)          Δ<sub>SR</sub> = −(v<sub>s</sub>² − v<sub>g</sub>²)/(2c²)</div>
+
+<div class="fig card"><svg id="dia" viewBox="0 0 560 300" role="img" aria-label="Earth, orbit, ground clock and satellite"></svg>
+<div class="cap">Earth and orbit drawn to scale. The satellite orbit follows the altitude slider.</div></div>
+
+<h2>The calculation, step by step</h2>
+<p class="cap" style="font-size:.9rem">Every number below recomputes from the sliders. Constants: GM = 3.986004418×10¹⁴ m³/s², c = 299 792 458 m/s, R = 6 378 137 m, ω<sub>E</sub> = 7.2921159×10⁻⁵ rad/s.</p>
+<div class="card" id="steps"></div>
+
+<div class="fig card"><svg id="bars" viewBox="0 0 560 230" role="img" aria-label="Bar chart of GR, SR and net offset"></svg>
+<div class="cap">Clock offset of the satellite relative to the ground, in microseconds per day.</div></div>
+
+<h2>Which effect wins? It depends on altitude</h2>
+<p>Gravity’s term grows with height while motion’s term shrinks in magnitude. They cancel at one altitude, found here by bisection on the current latitude.</p>
+<div class="fig card"><svg id="alt-chart" viewBox="0 0 560 300" role="img" aria-label="Offset versus altitude"></svg>
+<div class="cap" id="crossCap"></div></div>
+
+<h2>With and without correction</h2>
+<p>GPS measures distance as <i>c</i> times travel time, so a clock error δt becomes a range error <i>c</i>δt. Uncorrected, the drift accumulates linearly; with the correction applied, the relativistic part is removed.</p>
+<div class="fig card"><svg id="err" viewBox="0 0 560 300" role="img" aria-label="Range error versus time"></svg>
+<div class="cap">Dashed line is the corrected case. The vertical marker is the elapsed time slider.</div></div>
+<div class="card"><table id="tbl"></table></div>
+<p id="freq"></p>
+
+<h2>Assumptions</h2>
+<ul>
+<li>Spherical Earth, circular orbit, ground clock at the chosen latitude. A geoid-based calculation changes the GPS value by about 0.1% (38.57 vs 38.54 μs/day).</li>
+<li>Second-order terms are about 10⁻¹⁹ and are dropped.</li>
+<li>Not modelled: the Sagnac effect, Shapiro signal delay (centimetre level), orbital eccentricity (a periodic term of tens of nanoseconds, removed by receivers) and Earth’s oblateness in the satellite potential.</li>
+</ul>
+</main>
+<script>
+"use strict";
+const gm=3.986004418e14,c=299792458,rE=6378137,om=7.2921159e-5,DAY=86400,F0=10.23e6;
+const $=id=>document.getElementById(id);
+const E=(x,d=3)=>{if(x===0)return"0";const[m,e]=x.toExponential(d).split("e");return m.replace("-","−")+" × 10"+sup(+e)};
+const sup=n=>String(n).replace("-","⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const F=(x,d=2)=>(x<0?"−":"+")+Math.abs(x).toFixed(d);
+const N=(x,d=2)=>x.toFixed(d).replace("-","−");
+function calc(h,lat){
+  const r=rE+h*1e3,vs=Math.sqrt(gm/r),vg=om*rE*Math.cos(lat*Math.PI/180);
+  const gr=gm/(c*c)*(1/rE-1/r),sr=-(vs*vs-vg*vg)/(2*c*c);
+  return{r,vs,vg,gr,sr,net:gr+sr,T:2*Math.PI*Math.sqrt(r**3/gm)/3600};
+}
+const us=x=>x*DAY*1e6, kmd=x=>x*DAY*c/1e3;
+function errM(rate,tH,on){return on?0:rate*c*tH*3600}
+function fmtLen(m){m=Math.abs(m);return m<1?(m*100).toFixed(1)+" cm":m<1000?m.toFixed(1)+" m":(m/1000).toFixed(2)+" km"}
+
+/* ---------- generic SVG chart ---------- */
+function chart(el,{W=560,H=300,m={l:52,r:14,t:14,b:42},x:[x0,x1],y:[y0,y1],xl,yl,lines=[],xt=5,yt=5,extra=""}){
+  const pw=W-m.l-m.r,ph=H-m.t-m.b,sx=v=>m.l+(v-x0)/(x1-x0)*pw,sy=v=>m.t+ph-(v-y0)/(y1-y0)*ph;
+  let s="";
+  for(let i=0;i<=yt;i++){const v=y0+(y1-y0)*i/yt;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${sy(v)+4}" text-anchor="end">${niceN(v)}</text>`}
+  for(let i=0;i<=xt;i++){const v=x0+(x1-x0)*i/xt;s+=`<line y1="${m.t}" y2="${m.t+ph}" x1="${sx(v)}" x2="${sx(v)}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H-m.b+16}" text-anchor="middle">${niceN(v)}</text>`}
+  if(y0<0&&y1>0)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--mute)"/>`;
+  s+=`<text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle">${xl}</text><text transform="translate(13 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+  for(const L of lines){const d=L.pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join("");
+    s+=`<path d="${d}" fill="none" stroke="${L.c}" stroke-width="2.2" ${L.dash?'stroke-dasharray="6 4"':""}/>`}
+  s+=extra.replace(/SX\(([-\d.e]+)\)/g,(_,v)=>sx(+v).toFixed(1)).replace(/SY\(([-\d.e]+)\)/g,(_,v)=>sy(+v).toFixed(1));
+  let lg="";lines.forEach((L,i)=>{if(L.n)lg+=`<g transform="translate(${m.l+10+i*0} ${m.t+10+i*15})"><line x2="18" y1="-3" y2="-3" stroke="${L.c}" stroke-width="2.2" ${L.dash?'stroke-dasharray="5 3"':""}/><text x="24" class="t">${L.n}</text></g>`});
+  el.innerHTML=s+lg;
+}
+const niceN=v=>Math.abs(v)>=1000?(v/1000)+"k":(+v.toFixed(2)).toString().replace("-","−");
+
+/* ---------- main update ---------- */
+function update(){
+  const h=+$("alt").value,lat=+$("lat").value,tH=+$("tm").value,on=$("corr").checked;
+  $("altO").textContent=h.toLocaleString()+" km";$("latO").textContent=lat+"°";$("tmO").textContent=tH+" h";
+  const k=calc(h,lat);
+  $("kGR").textContent=F(us(k.gr))+" μs/day";$("kSR").textContent=F(us(k.sr))+" μs/day";$("kNet").textContent=F(us(k.net))+" μs/day";
+  const err=errM(k.net,tH,on);$("kErr").textContent=on?"≈ 0":fmtLen(err);$("kErr").style.color=on?"var(--ok)":"var(--sr)";
+  diagram(k,h);steps(k,h,lat);bars(k);altChart(lat,h);errChart(k,tH,on);table(k,on,tH);
+}
+
+function diagram(k,h){
+  const cx=140,cy=150,sc=125/42164e3,R=rE*sc,A=k.r*sc;
+  const sat=[cx+A*Math.cos(-0.9),cy+A*Math.sin(-0.9)];
+  $("dia").innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--gr)" fill-opacity=".18" stroke="var(--gr)"/>
+  <circle cx="${cx}" cy="${cy}" r="${A}" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>
+  <circle cx="${cx+R}" cy="${cy}" r="4" fill="var(--gr)"/><line x1="${cx+R}" y1="${cy}" x2="${cx+R}" y2="${cy-14}" stroke="var(--gr)" stroke-width="2"/>
+  <circle cx="${sat[0]}" cy="${sat[1]}" r="5" fill="var(--sr)"/>
+  <line x1="${sat[0]}" y1="${sat[1]}" x2="${sat[0]+32*Math.sin(.9)}" y2="${sat[1]-32*Math.cos(.9)*-1}" stroke="var(--sr)" stroke-width="2"/>
+  <text x="${cx+R+8}" y="${cy+16}" style="fill:var(--gr)">ground clock</text>
+  <text x="${sat[0]+8}" y="${sat[1]-8}" style="fill:var(--sr)">satellite</text>
+  <g class="t"><text x="300" y="80" class="t" style="font-size:13px">Satellite speed  ${(k.vs/1e3).toFixed(3)} km/s</text>
+  <text x="300" y="104" class="t" style="font-size:13px">Ground speed  ${(k.vg/1e3).toFixed(3)} km/s</text>
+  <text x="300" y="128" class="t" style="font-size:13px">Orbit radius  ${(k.r/1e3).toFixed(0)} km</text>
+  <text x="300" y="152" class="t" style="font-size:13px">Orbital period  ${k.T.toFixed(2)} h</text>
+  <text x="300" y="190" style="fill:var(--gr);font-size:13px">Higher potential: clock runs faster</text>
+  <text x="300" y="210" style="fill:var(--sr);font-size:13px">Higher speed: clock runs slower</text></g>`;
+}
+
+function steps(k,h,lat){
+  const gc=gm/(c*c),dI=1/rE-1/k.r,dv=k.vs**2-k.vg**2;
+  const S=(t,b)=>`<div class="step"><b>${t}</b>${b}</div>`;
+  $("steps").innerHTML=
+  S("Speeds",`v<sub>s</sub> = √(GM/a) = √(${E(gm/k.r)}) = <u>${N(k.vs)}</u> m/s;  v<sub>g</sub> = ω<sub>E</sub>R cos φ = ${N(om*rE,2)}×cos ${lat}° = <u>${N(k.vg)}</u> m/s`)+
+  S("GR 1",`1/R − 1/a = ${E(1/rE)} − ${E(1/k.r)} = ${E(dI)} m⁻¹`)+
+  S("GR 2",`GM/c² = ${E(gc,4)} m,  so Δ<sub>GR</sub> = ${E(gc,4)} × ${E(dI)} = ${E(k.gr,4)}`)+
+  S("GR 3",`× 86 400 s = <span class="res gr">${F(us(k.gr),3)} μs/day</span>`)+
+  S("SR 1",`v<sub>s</sub>² = ${E(k.vs**2)},  v<sub>g</sub>² = ${E(k.vg**2)},  difference = ${E(dv)} m²/s²`)+
+  S("SR 2",`Δ<sub>SR</sub> = −${E(dv)} / (2c² = ${E(2*c*c)}) = ${E(k.sr,4)}`)+
+  S("SR 3",`× 86 400 s = <span class="res sr">${F(us(k.sr),3)} μs/day</span>`)+
+  S("Net",`Δ<sub>GR</sub> + Δ<sub>SR</sub> = ${E(k.gr,4)} ${k.sr<0?"−":"+"} ${E(Math.abs(k.sr),4)} = ${E(k.net,4)} = <span class="res net">${F(us(k.net),3)} μs/day</span>`)+
+  S("Range",`<i>c</i>Δ<sub>net</sub> × 1 day = <span class="res net">${F(kmd(k.net),2)} km/day</span>  (${F(k.net*c,4)} m per second)`)+
+  S("Ratio",Math.abs(k.gr)>Math.abs(k.sr)?`Gravity beats motion by a factor of ${(Math.abs(k.gr/k.sr)).toFixed(2)}.`:`Motion beats gravity by a factor of ${(Math.abs(k.sr/k.gr)).toFixed(2)}.`);
+}
+
+function bars(k){
+  const v=[us(k.gr),us(k.sr),us(k.net)],cols=["var(--gr)","var(--sr)","var(--net)"],nm=["GR","SR","Net"];
+  const mx=Math.max(10,...v.map(Math.abs))*1.15,mn=Math.min(0,...v)*1.15,Hh=230,top=14,bot=26,sy=y=>top+(mx-y)/(mx-mn)*(Hh-top-bot);
+  let s=`<line x1="40" x2="540" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--mute)"/>`;
+  v.forEach((y,i)=>{const x=90+i*150,y1=sy(Math.max(y,0)),y2=sy(Math.min(y,0));
+    s+=`<rect x="${x}" y="${y1}" width="90" height="${Math.max(1,y2-y1)}" fill="${cols[i]}" rx="3"/>
+    <text class="t" x="${x+45}" y="${y>=0?y1-5:y2+14}" text-anchor="middle" style="font-size:13px">${F(y)}</text>
+    <text x="${x+45}" y="${Hh-8}" text-anchor="middle" style="font-size:13px">${nm[i]}</text>`});
+  $("bars").innerHTML=s;
+}
+
+const netAt=(r,lat)=>{const vs=Math.sqrt(gm/r),vg=om*rE*Math.cos(lat*Math.PI/180);return gm/c**2*(1/rE-1/r)-(vs*vs-vg*vg)/(2*c*c)};
+function cross(lat){let a=rE+1e5,b=rE+4e7;for(let i=0;i<80;i++){const m=(a+b)/2;(netAt(m,lat)<0?a=m:b=m)}return((a+b)/2-rE)/1e3}
+function altChart(lat,h){
+  const G=[],S=[],T=[];
+  for(let a=0;a<=40000;a+=250){const r=rE+Math.max(a,1)*1e3,kk=calc(Math.max(a,1),lat);G.push([a,us(kk.gr)]);S.push([a,us(kk.sr)]);T.push([a,us(kk.net)])}
+  const xc=cross(lat);
+  const mk=[["ISS",408],["GPS",20184],["GEO",35786]].map(([n,a])=>{const y=us(calc(a,lat).net);return`<circle cx="SX(${a})" cy="SY(${y})" r="4" fill="var(--net)"/><text x="SX(${a})" y="SY(${y})" dx="-6" dy="-9" text-anchor="${a>30000?"end":"start"}" class="t">${n}</text>`}).join("");
+  const cur=`<line x1="SX(${h})" x2="SX(${h})" y1="SY(-15)" y2="SY(60)" stroke="var(--net)" stroke-dasharray="2 3"/>`;
+  const xz=`<circle cx="SX(${xc})" cy="SY(0)" r="5" fill="none" stroke="var(--ok)" stroke-width="2"/>`;
+  chart($("alt-chart"),{x:[0,40000],y:[-15,60],xl:"Altitude (km)",yl:"Offset (μs/day)",xt:4,yt:5,
+    lines:[{pts:G,c:"var(--gr)",n:"Gravity (GR)"},{pts:S,c:"var(--sr)",n:"Motion (SR)"},{pts:T,c:"var(--net)",n:"Net"}],extra:cur+xz+mk});
+  $("crossCap").textContent=`Net offset is zero at about ${Math.round(xc).toLocaleString()} km altitude (green ring) for latitude ${lat}°. Below that, motion wins; above, gravity wins. The dotted line marks your selected orbit.`;
+}
+
+function errChart(k,tH,on){
+  const L=(r)=>[[0,0],[24,r*c*24*3600/1e3]];
+  const ymax=Math.max(1,k.gr*c*DAY/1e3)*1.1,ymin=Math.min(0,k.sr*c*DAY/1e3)*1.2;
+  chart($("err"),{x:[0,24],y:[ymin,ymax],xl:"Time since sync (hours)",yl:"Range error (km)",xt:6,yt:5,
+    lines:[{pts:L(k.gr),c:"var(--gr)",n:"GR only"},{pts:L(k.sr),c:"var(--sr)",n:"SR only"},{pts:L(k.net),c:"var(--net)",n:"Net, uncorrected"},{pts:[[0,0],[24,0]],c:"var(--ok)",dash:1,n:"With correction"}],
+    extra:`<line x1="SX(${tH})" x2="SX(${tH})" y1="SY(${ymin})" y2="SY(${ymax})" stroke="var(--mute)" stroke-dasharray="2 3"/>`});
+}
+
+function table(k,on,tH){
+  const T=[["1 second",1/3600],["1 minute",1/60],["1 hour",1],["1 day",24],["Chosen ("+tH+" h)",tH]];
+  $("tbl").innerHTML="<tr><th>Elapsed</th><th>Uncorrected</th><th>With correction</th></tr>"+T.map(([n,t])=>`<tr><td>${n}</td><td>${fmtLen(k.net*c*t*3600)}</td><td style="color:var(--ok)">≈ 0</td></tr>`).join("");
+  const fs=F0*(1-k.net);
+  $("freq").innerHTML=`<b>The fix:</b> lower the satellite oscillator before launch so that, seen from the ground, it ticks at 10.23 MHz. For this orbit that means f<sub>set</sub> = 10.23×10⁶ × (1 − ${E(k.net,3)}) = <b>${fs.toFixed(5)} Hz</b>, a shift of ${(F0*k.net*1e3).toFixed(3)} mHz. For real GPS (altitude 20 184 km, equator) this gives 10.22999999543 MHz.`;
+}
+
+["alt","lat","tm","corr"].forEach(i=>$(i).addEventListener("input",update));
+const setAlt=v=>{$("alt").value=Math.round(Math.min(40000,Math.max(300,v))/50)*50;update()};
+$("pISS").onclick=()=>setAlt(408);$("pGPS").onclick=()=>setAlt(20184);$("pGEO").onclick=()=>setAlt(35786);
+$("pX").onclick=()=>setAlt(cross(+$("lat").value));
+update();
+</script>
+</body>
+</html>
