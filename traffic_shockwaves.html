@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a shockwave forms in road traffic</title>
+<style>
+:root{--bg:#fff;--fg:#1d2330;--mut:#5b6475;--card:#f1f4f9;--ac:#2a5bd7;--bd:#d9deea}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--fg:#e6e9f2;--mut:#9aa3b8;--card:#1d222d;--ac:#7aa2ff;--bd:#2d3444}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:.2em 0}
+h2{font-size:1.2rem;margin:1.8em 0 .4em;border-top:1px solid var(--bd);padding-top:1em}
+.eq{background:var(--card);border-radius:8px;padding:10px 14px;margin:10px 0;font-family:Georgia,serif;font-size:1.05rem;overflow-x:auto;text-align:center}
+canvas{width:100%;display:block;background:var(--card);border-radius:8px}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:.95rem}
+.ctl input{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--card);border-radius:8px;padding:8px 10px;font-size:.85rem;color:var(--mut)}
+.stats b{display:block;font-size:1.1rem;color:var(--fg)}
+.cap{font-size:.85rem;color:var(--mut);margin:4px 0 0}
+.lead{color:var(--mut)}
+</style></head><body><main>
+<h1>How a shockwave forms in road traffic</h1>
+<p class="lead">A smooth change in traffic density can turn into a sudden jump, a shock, in finite time. The Lighthill–Whitham–Richards (LWR) model shows why, using characteristics, a breaking time, the Rankine–Hugoniot condition and a conservative numerical scheme. Everything below is computed live in your browser.</p>
+
+<div class="ctl"><label for="R2"><b>Density ahead ρ<sub>2</sub></b> (light traffic behind is ρ<sub>1</sub> = 30 veh/km):</label>
+<input type="range" id="R2" min="80" max="145" step="5" value="110"><span id="R2v"></span></div>
+<div class="stats" id="stats"></div>
+
+<h2>1. The model: cars are conserved</h2>
+<p>Let ρ(x,t) be the density (veh/km) and v the speed. Cars neither appear nor vanish, so the flow q = ρv satisfies a conservation law. Drivers slow down linearly as the road fills (Greenshields closure):</p>
+<div class="eq">ρ<sub>t</sub> + q(ρ)<sub>x</sub> = 0, &nbsp; q(ρ) = ρ v(ρ), &nbsp; v(ρ) = v<sub>max</sub>(1 − ρ/ρ<sub>max</sub>)</div>
+<p>Here v<sub>max</sub> = 100 km/h and ρ<sub>max</sub> = 150 veh/km (bumper to bumper).</p>
+
+<h2>2. Characteristics: how information travels</h2>
+<p>Written as ρ<sub>t</sub> + c(ρ) ρ<sub>x</sub> = 0, the equation says ρ is constant along lines dx/dt = c(ρ), where</p>
+<div class="eq">c(ρ) = q′(ρ) = v<sub>max</sub>(1 − 2ρ/ρ<sub>max</sub>)</div>
+<p>This is the slope of the flux curve. Because q is concave, c <em>decreases</em> as ρ increases. Dense regions carry disturbances more slowly, and above ρ<sub>max</sub>/2 they carry them backwards relative to the road.</p>
+<canvas id="f1"></canvas>
+<p class="cap">Fundamental diagram. Green: tangent at ρ<sub>1</sub> (slope c<sub>1</sub> &gt; 0). Red: tangent at ρ<sub>2</sub> (slope c<sub>2</sub>). Purple dashed: the chord, whose slope is the shock speed s (section 4).</p>
+
+<h2>3. Why characteristics collide</h2>
+<p>Start with light traffic behind and heavy traffic ahead, joined by a smooth transition of width w = 0.5 km:</p>
+<div class="eq">ρ<sub>0</sub>(x) = ρ<sub>1</sub> + (ρ<sub>2</sub> − ρ<sub>1</sub>)·½(1 + tanh(x/w))</div>
+<p>The characteristic from x<sub>0</sub> is x = x<sub>0</sub> + c(ρ<sub>0</sub>(x<sub>0</sub>)) t. Cars behind travel the fast characteristics (c<sub>1</sub>), those ahead the slow ones, so the lines converge. Neighbouring lines touch when ∂x/∂x<sub>0</sub> = 1 + (dc/dx<sub>0</sub>) t = 0, which gives the breaking time</p>
+<div class="eq">t* = −1 / min<sub>x<sub>0</sub></sub> [ d c(ρ<sub>0</sub>(x<sub>0</sub>)) / dx<sub>0</sub> ] = ρ<sub>max</sub> w / ( v<sub>max</sub> (ρ<sub>2</sub> − ρ<sub>1</sub>) )</div>
+<canvas id="f2"></canvas>
+<p class="cap">Characteristics coloured by density. The red dot is the birth of the shock at t*, and the black line is the shock path. Lines stop where they run into the shock: the information they carry is absorbed.</p>
+
+<h2>4. After t*: weak solutions and Rankine–Hugoniot</h2>
+<p>Beyond t* a smooth solution would have three density values at one position, which is physically meaningless. We go back to the integral form of the conservation law, which allows jumps. Across a jump moving at speed s, cars entering and leaving must balance. This gives the Rankine–Hugoniot condition</p>
+<div class="eq">s = [q(ρ<sub>R</sub>) − q(ρ<sub>L</sub>)] / (ρ<sub>R</sub> − ρ<sub>L</sub>) = v<sub>max</sub>(1 − (ρ<sub>L</sub> + ρ<sub>R</sub>)/ρ<sub>max</sub>)</div>
+<p>Geometrically, s is the slope of the chord in the diagram above. It is <b>negative</b> when ρ<sub>L</sub> + ρ<sub>R</sub> &gt; ρ<sub>max</sub>: the back of the jam then travels <em>up the road</em>, against the traffic. This is the stop-and-go wave you hit on a motorway. Try ρ<sub>2</sub> = 145 above.</p>
+
+<h2>5. Watching it form</h2>
+<p>The orange dashed curve is the exact profile from the method of characteristics: ρ = ρ<sub>0</sub>(x<sub>0</sub>) at x = x<sub>0</sub> + c(ρ<sub>0</sub>(x<sub>0</sub>))t. After t* it folds over. The solid curve is a Godunov finite-volume solution. It is conservative and uses the exact Riemann flux for concave q, so it places the shock correctly with no special treatment. In effect it cuts the fold with a vertical line chosen so the two lobes have equal area.</p>
+<div class="ctl"><label for="T"><b>Time</b></label><input type="range" id="T" min="0" max="4" step="0.02" value="0.5"><span id="Tv"></span></div>
+<canvas id="f3"></canvas>
+<p class="cap">Dotted: initial profile. Drag the time slider through t*.</p>
+<div class="eq">F(ρ<sub>L</sub>,ρ<sub>R</sub>) = min(q(ρ<sub>L</sub>), q(ρ<sub>R</sub>)) if ρ<sub>L</sub> ≤ ρ<sub>R</sub>; &nbsp; q(clip(ρ<sub>max</sub>/2, [ρ<sub>R</sub>, ρ<sub>L</sub>])) otherwise</div>
+<div class="eq">ρ<sub>i</sub><sup>n+1</sup> = ρ<sub>i</sub><sup>n</sup> − (Δt/Δx)(F<sub>i+½</sub> − F<sub>i−½</sub>), &nbsp; Δt ≤ Δx / v<sub>max</sub></div>
+
+<h2>6. What a driver experiences</h2>
+<p>Each car simply adopts the local equilibrium speed, x′(t) = v(ρ(x(t),t)). The map shows density in space and time. The black lines are car trajectories, and the white dashed line is the time chosen above.</p>
+<canvas id="f4"></canvas>
+<p class="cap">Blue is light traffic and red is dense traffic. Trajectories bend sharply at the shock, where cars brake with little warning. This is the origin of "phantom" jams.</p>
+<p class="cap">This page follows the same steps as the accompanying Mathematica script, traffic_shockwaves.wl.</p>
+</main>
+<script>
+const vMax=100,rhoMax=150,rho1=30,w=.5,xMin=-5,xMax=5,nx=400,dx=(xMax-xMin)/nx,dt=.9*dx/vMax,rc=rhoMax/2;
+let rho2=110,tB,s,hist,nSteps,tEnd,trajs,mapC=null;
+const q=r=>r*vMax*(1-r/rhoMax),v=r=>vMax*(1-r/rhoMax),c=r=>vMax*(1-2*r/rhoMax);
+const rho0=x=>rho1+(rho2-rho1)*(1+Math.tanh(x/w))/2;
+const xs=Array.from({length:nx},(_,i)=>xMin+dx*(i+.5));
+const flux=(a,b)=>a<=b?Math.min(q(a),q(b)):q(Math.min(Math.max(rc,b),a));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $=id=>document.getElementById(id);
+
+function solve(){
+  tB=rhoMax*w/(vMax*(rho2-rho1)); s=vMax*(1-(rho1+rho2)/rhoMax);
+  nSteps=Math.ceil(4*tB/dt); tEnd=nSteps*dt;
+  let u=Float64Array.from(xs,rho0); hist=[u];
+  for(let n=0;n<nSteps;n++){
+    const f=new Float64Array(nx+1); f[0]=flux(u[0],u[0]); f[nx]=flux(u[nx-1],u[nx-1]);
+    for(let i=1;i<nx;i++)f[i]=flux(u[i-1],u[i]);
+    const un=new Float64Array(nx); for(let i=0;i<nx;i++)un[i]=u[i]-dt/dx*(f[i+1]-f[i]);
+    hist.push(un); u=un;
+  }
+  trajs=[];
+  for(let x0=-3;x0<=3;x0+=.3){
+    let x=x0;const p=[x];
+    for(let n=0;n<nSteps;n++){
+      const j=Math.min(nx-1.001,Math.max(0,(x-xMin)/dx-.5)),i=Math.floor(j),f=j-i;
+      x+=v(hist[n][i]*(1-f)+hist[n][i+1]*f)*dt; p.push(x);
+    }
+    trajs.push(p);
+  }
+  mapC=null;
+  $('R2v').textContent='ρ₂ = '+rho2+' veh/km';
+  $('stats').innerHTML=
+    `<div>Shock forms after<b>${(tB*3600).toFixed(1)} s</b></div>`+
+    `<div>Shock speed s<b>${s.toFixed(1)} km/h</b>${s>=0?'moves with traffic':'moves up the road'}</div>`+
+    `<div>Characteristic speeds<b>${c(rho1).toFixed(0)} → ${c(rho2).toFixed(0)} km/h</b>c(ρ₁) → c(ρ₂)</div>`+
+    `<div>Car speed<b>${v(rho1).toFixed(0)} → ${v(rho2).toFixed(0)} km/h</b>across the shock</div>`;
+}
+
+const cmap=t=>{t=Math.max(0,Math.min(1,t));const lo=t<.5,a=lo?[59,76,192]:[255,255,255],b=lo?[255,255,255]:[180,4,38],u=lo?t*2:(t-.5)*2;return a.map((k,i)=>Math.round(k+(b[i]-k)*u))};
+
+function mk(id,ar,xr,yr,xl,yl){
+  const cv=$(id),dpr=devicePixelRatio||1,W=cv.clientWidth,H=Math.round(W*ar);
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const m={l:48,r:10,t:10,b:36},mut=css('--mut');
+  const X=x=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r),Y=y=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  g.strokeStyle=mut;g.fillStyle=mut;g.lineWidth=1;g.font='12px system-ui';
+  g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);
+  g.textAlign='center';
+  for(let i=0;i<=4;i++){const x=xr[0]+(xr[1]-xr[0])*i/4;g.fillText(+x.toFixed(2),X(x),H-m.b+14)}
+  g.textAlign='right';
+  for(let i=0;i<=4;i++){const y=yr[0]+(yr[1]-yr[0])*i/4;g.fillText(Math.round(y),m.l-5,Y(y)+4)}
+  g.textAlign='center';g.fillText(xl,(m.l+W-m.r)/2,H-4);
+  g.save();g.translate(12,(m.t+H-m.b)/2);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();
+  g.beginPath();g.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);g.clip();
+  return{g,X,Y,W,H,m};
+}
+const line=(P,pts,col,lw=1.5,dash=[])=>{const g=P.g;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y)));g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.stroke();g.setLineDash([])};
+const legend=(P,items)=>{const g=P.g;g.textAlign='left';g.font='12px system-ui';items.forEach(([t,col],i)=>{g.fillStyle=col;g.fillText(t,P.m.l+8,P.m.t+16+i*16)})};
+
+function fig1(){
+  const P=mk('f1',.55,[0,rhoMax],[0,q(rc)*1.15],'density ρ (veh/km)','flow q (veh/h)'),{g,X,Y}=P;
+  line(P,Array.from({length:151},(_,i)=>[i,q(i)]),css('--fg'),2.5);
+  const tan=(r,col)=>line(P,[[r-40,q(r)-40*c(r)],[r+40,q(r)+40*c(r)]],col,1.8);
+  tan(rho1,'#2a8f4f');tan(rho2,'#d23b3b');
+  line(P,[[0,q(rho1)-rho1*s],[rhoMax,q(rho1)+(rhoMax-rho1)*s]],'#8a4fd0',1.8,[6,4]);
+  [[rho1,'#2a8f4f'],[rho2,'#d23b3b']].forEach(([r,col])=>{g.beginPath();g.arc(X(r),Y(q(r)),5,0,7);g.fillStyle=col;g.fill()});
+  legend(P,[['slope c(ρ₁) = '+c(rho1).toFixed(0)+' km/h','#2a8f4f'],['slope c(ρ₂) = '+c(rho2).toFixed(0)+' km/h','#d23b3b'],['chord slope s = '+s.toFixed(1)+' km/h','#8a4fd0']]);
+}
+
+function fig2(){
+  const tMax=3*tB,P=mk('f2',.6,[-3,3],[0,tMax*3600],'x (km)','t (s)');
+  for(let x0=-3;x0<=3.001;x0+=.15){
+    const cc=c(rho0(x0)),th=(s-cc)!==0?x0/(s-cc):Infinity,ts=(th>0&&th<tMax)?th:tMax;
+    line(P,[[x0,0],[x0+cc*ts,ts*3600]],'rgb('+cmap((rho0(x0)-rho1)/(rho2-rho1))+')',1.4);
+  }
+  line(P,[[s*tB,tB*3600],[s*tMax,tMax*3600]],css('--fg'),3);
+  const g=P.g;g.beginPath();g.arc(P.X(s*tB),P.Y(tB*3600),6,0,7);g.fillStyle='#e02020';g.fill();
+  legend(P,[['shock path x = s t','#888']]);
+}
+
+function fig3(){
+  const tau=+$('T').value,t=tau*tB;
+  $('Tv').textContent='t = '+(t*3600).toFixed(1)+' s  ('+tau.toFixed(2)+' t*)';
+  const P=mk('f3',.6,[-3,3],[0,rhoMax],'x (km)','density ρ (veh/km)');
+  line(P,xs.map(x=>[x,rho0(x)]),css('--mut'),1.2,[2,3]);
+  const ch=[];for(let x0=-14;x0<=14;x0+=.02)ch.push([x0+c(rho0(x0))*t,rho0(x0)]);
+  line(P,ch,'#e08a1e',1.8,[6,4]);
+  const n=Math.min(nSteps,Math.round(t/dt));
+  line(P,xs.map((x,i)=>[x,hist[n][i]]),css('--ac'),2.6);
+  legend(P,[['Godunov solution (conservative)',css('--ac')],['characteristics (folds after t*)','#e08a1e']]);
+}
+
+function fig4(){
+  const tau=+$('T').value,xr=[-3,3],P=mk('f4',.6,xr,[0,tEnd*3600],'x (km)','t (s)'),{g,X,Y,W,H,m}=P;
+  const pw=Math.round(W-m.l-m.r),ph=Math.round(H-m.t-m.b);
+  if(!mapC||mapC.width!==pw||mapC.height!==ph){
+    mapC=document.createElement('canvas');mapC.width=pw;mapC.height=ph;
+    const mc=mapC.getContext('2d'),id=mc.createImageData(pw,ph);
+    for(let py=0;py<ph;py++){
+      const n=Math.min(nSteps,Math.round((1-py/ph)*tEnd/dt)),row=hist[n];
+      for(let px=0;px<pw;px++){
+        const x=xr[0]+px/pw*(xr[1]-xr[0]),i=Math.min(nx-1,Math.max(0,Math.floor((x-xMin)/dx))),k=cmap((row[i]-rho1)/(rho2-rho1)),o=4*(py*pw+px);
+        id.data[o]=k[0];id.data[o+1]=k[1];id.data[o+2]=k[2];id.data[o+3]=255;
+      }
+    }
+    mc.putImageData(id,0,0);
+  }
+  g.drawImage(mapC,m.l,m.t,pw,ph);
+  trajs.forEach(p=>line(P,p.filter((_,n)=>n%4===0).map((x,k)=>[x,k*4*dt*3600]),'rgba(0,0,0,.6)',1));
+  const ty=Math.min(tau*tB,tEnd)*3600;
+  line(P,[[xr[0],ty],[xr[1],ty]],'#fff',1.6,[5,4]);
+}
+
+function renderAll(){fig1();fig2();fig3();fig4()}
+$('R2').oninput=e=>{rho2=+e.target.value;solve();renderAll()};
+$('T').oninput=()=>{fig3();fig4()};
+addEventListener('resize',renderAll);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderAll);
+solve();renderAll();
+</script></body></html>
