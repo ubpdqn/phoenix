@@ -57,7 +57,7 @@ button{font:inherit;padding:6px 18px;margin:10px 8px 0 0;background:none;color:i
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),ids=['W','u','th','d','t'];
-let run=false,last=0;
+let run=false,last=0,clock=1;
 function draw(){
  const [W,u,th,d,t]=ids.map(i=>+$(i).value);
  ids.forEach(i=>$(i).nextElementSibling.value=(+$(i).value).toFixed(i=='th'?0:1));
@@ -85,12 +85,13 @@ function draw(){
 }
 function tick(now){
  if(!run)return;
- let t=+$('t').value+Math.min(.05,(now-last)/1000);last=now;$('t').value=t>4?0:t;draw();requestAnimationFrame(tick);
+ clock+=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(clock>4)clock=0;
+ $('t').value=clock;draw();requestAnimationFrame(tick);
 }
-function set(on){run=on;$('play').textContent=on?'Pause':'Play';if(on){last=performance.now();requestAnimationFrame(tick)}}
+function set(on){run=on;clock=+$('t').value;$('play').textContent=on?'Pause':'Play';if(on){last=performance.now();requestAnimationFrame(tick)}}
 $('play').onclick=()=>set(!run);
-$('reset').onclick=()=>{$('t').value=0;draw()};
-ids.forEach(i=>$(i).oninput=draw);
+$('reset').onclick=()=>{clock=0;$('t').value=0;draw()};
+ids.forEach(i=>$(i).oninput=()=>{if(i=='t')clock=+$('t').value;draw()});
 matchMedia('(prefers-color-scheme:dark)').onchange=draw;
 new MutationObserver(draw).observe(document.documentElement,{attributes:true});
 draw();
