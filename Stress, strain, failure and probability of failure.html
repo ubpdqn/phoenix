@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stress, Strain, Failure and Probability of Failure</title>
+<meta name="claude:search" content="Interactive deep dive into stress and strain (Mohr's circle, yield and fracture criteria), failure mechanisms (Griffith fracture, subcritical crack growth, fatigue, yielding, buckling) and probabilistic failure models: Weibull weakest-link statistics with size effect, stress-strength interference, and Monte Carlo flaw simulation. Also known as structural reliability explainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d1b;--mute:#6a675f;--line:#dedad0;--acc:#b8860b;--c1:#2e86c1;--c2:#c0392b;--c3:#2e7d4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--card:#202026;--ink:#ecebe6;--mute:#9b9a93;--line:#36363e;--acc:#e0b040;--c1:#5dade2;--c2:#ef6b5b;--c3:#5cc08a}}
+:root[data-theme="dark"]{--bg:#16161a;--card:#202026;--ink:#ecebe6;--mute:#9b9a93;--line:#36363e;--acc:#e0b040;--c1:#5dade2;--c2:#ef6b5b;--c3:#5cc08a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}
+h2{font-size:1.25rem;margin:1.8em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.25em}
+h3{font-size:1rem;margin:.2em 0}
+p{margin:.5em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.eq{font-family:'Courier New',monospace;font-size:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:pre}
+.ctl{display:grid;grid-template-columns:120px 1fr 80px;gap:8px;align-items:center;margin:5px 0;font-size:.9rem}
+.ctl input{width:100%}.ctl output{text-align:right;font-family:monospace}
+button{font:inherit;font-size:.9rem;padding:6px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:20px;cursor:pointer}
+.out{font-family:'Courier New',monospace;font-size:.88rem;margin:8px 0;line-height:1.6}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:600px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+svg{max-width:100%;height:auto}svg text{fill:var(--ink);font-family:Georgia,serif;font-size:11px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stress, strain, failure, and the probability of failure</h1>
+<p class="mute">From the stress tensor to Weibull statistics: what loads do inside a material, how it lets go, and how engineers put a number on the risk.</p>
+
+<h2>1. Stress and strain</h2>
+<p><b>Stress</b> is force per area acting on a plane inside the material. <b>Strain</b> is the relative change in length it produces. At any point the full state is a symmetric 3×3 tensor, and there is always a rotation of axes in which the shear terms vanish. The remaining normal stresses are the <b>principal stresses</b> σ₁ ≥ σ₂ ≥ σ₃.</p>
+<div class="eq">Normal strain   ε = ΔL / L₀            Shear strain γ = Δx / h
+Hooke (uniaxial) σ = E·ε               Lateral strain ε_t = −ν·ε
+Hooke (plane stress)  ε₁ = (σ₁ − ν σ₂)/E     ε₂ = (σ₂ − ν σ₁)/E
+Shear modulus   G = E / 2(1+ν)         Bulk modulus K = E / 3(1−2ν)
+Plane stress, rotation θ:   σ(θ) = (σx+σy)/2 + (σx−σy)/2·cos2θ + τxy·sin2θ
+Principal values:   σ₁,₂ = (σx+σy)/2 ± √[ ((σx−σy)/2)² + τxy² ]     τ_max = (σ₁−σ₂)/2</div>
+<p>A pressurised thin cylinder has σx = pr/t (hoop) and σy = pr/2t (axial) with no shear, so those are already principal. Try changing them below, and add shear to see how principal directions rotate. The circle is <b>Mohr’s circle</b>: each point on it is the (normal, shear) stress on one plane.</p>
+<div class="card">
+<div class="ctl"><label>σx (MPa)</label><input type="range" id="sx" min="-60" max="100" step=".5" value="6.4"><output id="sxv"></output></div>
+<div class="ctl"><label>σy (MPa)</label><input type="range" id="sy" min="-60" max="100" step=".5" value="3.2"><output id="syv"></output></div>
+<div class="ctl"><label>τxy (MPa)</label><input type="range" id="txy" min="-60" max="60" step=".5" value="0"><output id="tv"></output></div>
+<svg id="mohr" viewBox="0 0 560 240" width="100%" role="img" aria-label="Mohr circle"></svg>
+<div class="out" id="mo"></div>
+</div>
+
+<h3>Which stress decides failure?</h3>
+<div class="card scroll"><table>
+<tr><th>Criterion</th><th>Fails when</th><th>Suits</th></tr>
+<tr><td>Rankine (max principal stress)</td><td>σ₁ ≥ σ_t</td><td>Glass, ceramics, cast iron: brittle in tension</td></tr>
+<tr><td>Tresca (max shear)</td><td>σ₁ − σ₃ ≥ σ_y</td><td>Ductile metals, conservative</td></tr>
+<tr><td>von Mises (distortion energy)</td><td>√[½((σ₁−σ₂)²+(σ₂−σ₃)²+(σ₃−σ₁)²)] ≥ σ_y</td><td>Ductile metals, best fit to data</td></tr>
+<tr><td>Mohr–Coulomb</td><td>τ ≥ c + σ_n·tanφ</td><td>Concrete, soil, rock: strength rises with confinement</td></tr>
+<tr><td>Hankinson / Tsai–Hill</td><td>Interpolates strength with angle to grain</td><td>Wood, fibre composites</td></tr>
+</table></div>
+
+<h2>2. Mechanisms of failure</h2>
+<div class="grid">
+<div class="card"><h3>Brittle fracture</h3><p>A crack of half-length a concentrates stress at its tip: the Inglis result is σ_tip ≈ σ(1 + 2√(a/ρ)) for tip radius ρ. Energy balance (Griffith) gives instability when the energy released by crack growth exceeds the surface energy needed to create new surface. In fracture-mechanics form, fracture occurs when K = Y·σ·√(πa) reaches the toughness K_Ic.</p></div>
+<div class="card"><h3>Subcritical crack growth</h3><p>Below K_Ic, cracks can still creep forward by chemistry (water attacking Si–O bonds in glass). Crack speed follows v = A·Kⁿ with n ≈ 15–20 for glass in humid air, so the time to failure scales as t_f ∝ σ⁻ⁿ. A 10% drop in sustained stress extends life roughly six-fold. This is “static fatigue”: a glass loaded for years fails at much less than its short-test strength.</p></div>
+<div class="card"><h3>Fatigue</h3><p>Cyclic loading grows cracks even when the peak K is well below toughness. Paris law: da/dN = C·(ΔK)ᵐ with m ≈ 2–4 for metals. Counting cycles from a starting flaw a₀ to the critical size a_c gives life. Metals show a fatigue limit; glass and concrete mostly do not.</p></div>
+<div class="card"><h3>Yielding and ductile rupture</h3><p>Dislocation glide lets metals flow at σ_y. Voids nucleate, grow and join, and the specimen necks. Large strain before break gives warning, and plasticity blunts crack tips (ρ grows), so flaws matter far less.</p></div>
+<div class="card"><h3>Quasi-brittle: concrete</h3><p>Microcracks form in a process zone ahead of the main crack, so strength drops gradually (softening) rather than instantly. Tension is weak, so cracks open and reinforcement carries the load. In compression, microcracks align and the material crushes, with a size-dependent response.</p></div>
+<div class="card"><h3>Anisotropic: wood</h3><p>Cellulose fibres carry tension along the grain; across it only the lignin matrix resists. Splitting (mode I across the grain) is the dominant failure. Compression along the grain buckles cell walls and produces a plateau instead of a break. Knots, grain slope and moisture add large scatter.</p></div>
+<div class="card"><h3>Instability: buckling</h3><p>Slender or thin-walled members can fail by geometry well below material strength. Euler column: P_cr = π²EI/(KL)². Thin cylinders under external pressure collapse the same way, which matters for bottle punts and shells in compression.</p></div>
+<div class="card"><h3>Thermal and residual stress</h3><p>Constraint turns temperature change into stress, σ = EαΔT/(1−ν). Glass cooled unevenly shatters on thermal shock. Tempering deliberately locks in surface compression (about −100 MPa) that must be overcome before any flaw feels tension.</p></div>
+</div>
+
+<h2>3. Probability of failure</h2>
+<p>Brittle strength is not one number. It is a distribution, set by the largest flaw in the stressed region. Three tools cover most practice.</p>
+
+<h3>3a. Weibull weakest-link model</h3>
+<p>A body is a chain of tiny volumes, and the whole fails when the weakest one does. For uniform stress σ in volume V:</p>
+<div class="eq">P_f(σ,V) = 1 − exp[ −(V/V₀)·(σ/σ₀)ᵐ ]
+Size effect:   σ_f(V) = σ_f(V₀)·(V₀/V)^(1/m)
+Stress for target risk P:   σ_P = σ₀·(V₀/V)^(1/m)·[−ln(1−P)]^(1/m)</div>
+<p>The <b>Weibull modulus m</b> measures scatter: m ≈ 5–10 for concrete and ceramics, 10–30 for engineered ceramics, higher for metals. Low m means wide scatter and a strong size effect. For non-uniform stress (like a bending beam) you integrate (σ(x)/σ₀)ᵐ over the volume or surface.</p>
+<div class="card">
+<div class="ctl"><label>Modulus m</label><input type="range" id="m" min="2" max="40" step="1" value="10"><output id="mv"></output></div>
+<div class="ctl"><label>σ₀ (MPa)</label><input type="range" id="s0" min="10" max="200" step="1" value="60"><output id="s0v"></output></div>
+<div class="ctl"><label>log₁₀(V/V₀)</label><input type="range" id="lv" min="-2" max="3" step=".1" value="0"><output id="lvv"></output></div>
+<svg id="wb" viewBox="0 0 560 280" width="100%" role="img" aria-label="Weibull failure probability"></svg>
+<div class="out" id="wo"></div>
+<p class="mute">Blue: reference volume V₀. Red: your chosen volume. Larger bodies are weaker on average; the shift is bigger when m is small.</p>
+</div>
+
+<h3>3b. Stress–strength interference</h3>
+<p>When both load S and resistance R are uncertain, failure is the event R &lt; S. For independent normals, the margin R − S is also normal:</p>
+<div class="eq">β = (μR − μS) / √(σR² + σS²)       P_f = Φ(−β)
+Central safety factor  SF = μR / μS   (does not by itself give P_f)</div>
+<p>Same SF, very different risk: a scattered material (large σR) needs a larger SF than a well-controlled one. β = 3 gives P_f ≈ 1.3×10⁻³, β = 4 gives 3×10⁻⁵, β = 5 gives 3×10⁻⁷.</p>
+<div class="card">
+<div class="ctl"><label>Load mean</label><input type="range" id="ms" min="5" max="60" step=".5" value="20"><output id="msv"></output></div>
+<div class="ctl"><label>Load s.d.</label><input type="range" id="ds" min="1" max="15" step=".5" value="4"><output id="dsv"></output></div>
+<div class="ctl"><label>Strength mean</label><input type="range" id="mr" min="10" max="120" step=".5" value="50"><output id="mrv"></output></div>
+<div class="ctl"><label>Strength s.d.</label><input type="range" id="dr" min="1" max="30" step=".5" value="10"><output id="drv"></output></div>
+<svg id="si" viewBox="0 0 560 260" width="100%" role="img" aria-label="Stress strength interference"></svg>
+<div class="out" id="so"></div>
+<p class="mute">Blue: load distribution. Green: strength distribution. The overlap is the failure region. Normal strength has a negative tail that reaches below zero, so for brittle materials a Weibull or lognormal strength is more realistic.</p>
+</div>
+
+<h3>3c. Monte Carlo over flaws</h3>
+<p>Instead of assuming a distribution, sample the physics. Draw flaw depths from a lognormal distribution (surface damage is multiplicative), convert each to a Griffith strength σ = K_Ic/(Y√(πa)), and look at the result. The strength histogram is skewed, and a Weibull fit to it recovers an effective m.</p>
+<div class="card">
+<div class="ctl"><label>Median a (µm)</label><input type="range" id="am" min="5" max="200" step="1" value="40"><output id="amv"></output></div>
+<div class="ctl"><label>Flaw spread σ<sub>ln</sub></label><input type="range" id="asg" min=".1" max="1.2" step=".05" value=".5"><output id="asv"></output></div>
+<div class="ctl"><label>K_Ic (MPa√m)</label><input type="range" id="kk" min=".2" max="1.5" step=".05" value=".75"><output id="kkv"></output></div>
+<button id="run">Resample 5000 flaws</button>
+<svg id="mc" viewBox="0 0 560 260" width="100%" role="img" aria-label="Monte Carlo strength histogram"></svg>
+<div class="out" id="mo2"></div>
+</div>
+
+<h3>3d. Which model, when?</h3>
+<div class="card scroll"><table>
+<tr><th>Situation</th><th>Model</th><th>Needs</th></tr>
+<tr><td>Brittle solid, flaw-driven</td><td>Weibull weakest link</td><td>m, σ₀ from 20+ break tests; volume or surface stress integral</td></tr>
+<tr><td>Static load for months or years</td><td>Subcritical growth, t_f ∝ σ⁻ⁿ</td><td>n, A, environment (humidity)</td></tr>
+<tr><td>Cyclic loading</td><td>Paris law with random a₀ or S–N scatter</td><td>C, m, initial flaw size distribution</td></tr>
+<tr><td>Uncertain loads and strengths, ductile</td><td>Stress–strength interference or FORM/SORM</td><td>Means and variances; β target from code</td></tr>
+<tr><td>Complex geometry, many inputs</td><td>Monte Carlo, finite elements with random fields</td><td>Distributions for each input; many runs</td></tr>
+<tr><td>Concrete size effect</td><td>Bažant size-effect law (energy-based)</td><td>Fracture energy G_f, process zone length</td></tr>
+</table></div>
+
+<h2>4. Back to the champagne bottle</h2>
+<div class="card"><p>The sidewall hoop stress of about 6 MPa is a small fraction of the 40–50 MPa a realistic flaw allows, but a production line makes millions of bottles. With m ≈ 10 and a safety factor of 7, the per-bottle failure probability still has to be pushed to roughly 1 in 10⁴–10⁶ by testing: bottles are pressure-proofed to well above service pressure, and the weak few are discarded. That is the Weibull tail at work. Warm storage raises p, handling scratches enlarge a, and dissolved CO₂ pressure rises steeply with temperature, so all three terms move at once.</p>
+<p class="mute">Figures are textbook-typical and for understanding, not for design. Real safety assessment uses measured data, codes and testing.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),f=(x,d=1)=>(+x).toFixed(d);
+const sci=x=>x<1e-3&&x>0?x.toExponential(1):x.toFixed(4);
+function plot(id,o){const W=560,H=o.H||280,L=48,B=34,T=10,R=12,pw=W-L-R,ph=H-T-B;
+const X=x=>L+(x-o.x0)/(o.x1-o.x0)*pw,Y=y=>T+ph-(y-o.y0)/(o.y1-o.y0)*ph;let s='';
+for(let i=0;i<=4;i++){const y=o.y0+(o.y1-o.y0)*i/4,x=o.x0+(o.x1-o.x0)*i/4;
+s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(y)+4}" text-anchor="end">${(+y.toPrecision(2))}</text><text x="${X(x)}" y="${H-18}" text-anchor="middle">${(+x.toPrecision(3))}</text>`}
+s+=`<text x="${L+pw/2}" y="${H-4}" text-anchor="middle">${o.xl}</text><text transform="translate(11 ${T+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+(o.rects||[]).forEach(([a,b,h])=>s+=`<rect x="${X(a)}" y="${Y(h)}" width="${Math.max(X(b)-X(a)-1,1)}" height="${Math.max(Y(o.y0)-Y(h),0)}" fill="var(--c1)" opacity=".65"/>`);
+(o.lines||[]).forEach(l=>{const pp=l.p.map(q=>X(q[0]).toFixed(1)+','+Y(Math.min(Math.max(q[1],o.y0),o.y1)).toFixed(1)).join(' ');
+if(l.fill)s+=`<polygon points="${X(l.p[0][0])},${Y(o.y0)} ${pp} ${X(l.p[l.p.length-1][0])},${Y(o.y0)}" fill="${l.c}" opacity=".22"/>`;
+s+=`<polyline points="${pp}" fill="none" stroke="${l.c}" stroke-width="2.4"/>`});
+$(id).innerHTML=s}
+/* Mohr */
+function mohr(){const sx=+$('sx').value,sy=+$('sy').value,t=+$('txy').value;
+$('sxv').textContent=f(sx);$('syv').textContent=f(sy);$('tv').textContent=f(t);
+const c=(sx+sy)/2,R=Math.hypot((sx-sy)/2,t),s1=c+R,s2=c-R,lo=Math.min(s2,0),hi=Math.max(s1,0),sp=(hi-lo)||1;
+const k=Math.min(440/sp,100/Math.max(R,1e-9)),px=v=>280+k*(v-(lo+hi)/2),py=v=>120-k*v;
+let s=`<line x1="10" x2="550" y1="120" y2="120" stroke="var(--mute)"/><line x1="${px(0)}" x2="${px(0)}" y1="10" y2="230" stroke="var(--mute)"/><text x="548" y="114" text-anchor="end">σ</text><text x="${px(0)+5}" y="20">τ</text>
+<circle cx="${px(c)}" cy="120" r="${k*R}" fill="var(--c1)" fill-opacity=".12" stroke="var(--c1)" stroke-width="2"/>
+<line x1="${px(sx)}" y1="${py(t)}" x2="${px(sy)}" y2="${py(-t)}" stroke="var(--c2)" stroke-dasharray="4 3"/>
+<circle cx="${px(sx)}" cy="${py(t)}" r="4" fill="var(--c2)"/><circle cx="${px(sy)}" cy="${py(-t)}" r="4" fill="var(--c3)"/>
+<text x="${px(sx)+6}" y="${py(t)-6}">x-face</text><text x="${px(sy)+6}" y="${py(-t)+14}">y-face</text>
+<circle cx="${px(s1)}" cy="120" r="4" fill="var(--acc)"/><circle cx="${px(s2)}" cy="120" r="4" fill="var(--acc)"/>
+<text x="${px(s1)+6}" y="136">σ₁</text><text x="${px(s2)-22}" y="136">σ₂</text>`;
+$('mohr').innerHTML=s;
+const th=0.5*Math.atan2(2*t,sx-sy)*180/Math.PI,vm=Math.sqrt(s1*s1-s1*s2+s2*s2);
+$('mo').innerHTML=`σ₁ = ${f(s1)} MPa &nbsp; σ₂ = ${f(s2)} MPa &nbsp; τ_max = ${f(R)} MPa<br>Principal angle θ_p = ${f(th)}° &nbsp; von Mises = ${f(vm)} MPa &nbsp; Tresca = ${f(Math.max(Math.abs(s1),Math.abs(s2),Math.abs(s1-s2)))} MPa`}
+/* Weibull */
+function wb(){const m=+$('m').value,s0=+$('s0').value,lv=+$('lv').value,r=Math.pow(10,lv);
+$('mv').textContent=m;$('s0v').textContent=s0;$('lvv').textContent=f(lv)+' (×'+f(r,2)+')';
+const P=(s,v)=>1-Math.exp(-v*Math.pow(s/s0,m)),sP=(p,v)=>s0*Math.pow(1/v,1/m)*Math.pow(-Math.log(1-p),1/m);
+const mk=v=>{const a=[];for(let i=0;i<=120;i++){const s=i/120*s0*1.8;a.push([s,P(s,v)])}return a};
+plot('wb',{x0:0,x1:s0*1.8,y0:0,y1:1,xl:'stress (MPa)',yl:'failure probability',lines:[{p:mk(1),c:'var(--c1)'},{p:mk(r),c:'var(--c2)'}]});
+$('wo').innerHTML=`At V/V₀ = ${f(r,2)}: stress for P_f = 50% → ${f(sP(.5,r))} MPa, 1% → ${f(sP(.01,r))} MPa, 10⁻⁴ → ${f(sP(1e-4,r))} MPa<br>Mean-strength change vs V₀: ${f((Math.pow(1/r,1/m)-1)*100)}%`}
+/* Interference */
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2)),pdf=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function si(){const ms=+$('ms').value,ds=+$('ds').value,mr=+$('mr').value,dr=+$('dr').value;
+$('msv').textContent=f(ms);$('dsv').textContent=f(ds);$('mrv').textContent=f(mr);$('drv').textContent=f(dr);
+const x1=Math.max(ms+4*ds,mr+4*dr),a=[],b=[];let ym=0;
+for(let i=0;i<=160;i++){const x=i/160*x1;a.push([x,pdf(x,ms,ds)]);b.push([x,pdf(x,mr,dr)]);ym=Math.max(ym,a[i][1],b[i][1])}
+plot('si',{H:260,x0:0,x1:x1,y0:0,y1:ym*1.1,xl:'stress or strength (MPa)',yl:'probability density',lines:[{p:a,c:'var(--c1)',fill:1},{p:b,c:'var(--c3)',fill:1}]});
+const be=(mr-ms)/Math.hypot(ds,dr),pf=Phi(-be);
+$('so').innerHTML=`Safety factor μR/μS = ${f(mr/ms,2)} &nbsp; reliability index β = ${f(be,2)} &nbsp; P_f ≈ ${pf<1e-9?'< 1e-9':pf<1e-3?pf.toExponential(1):f(pf,4)}`}
+/* Monte Carlo */
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+function mc(){const am=+$('am').value,sg=+$('asg').value,K=+$('kk').value,N=5000;
+$('amv').textContent=am;$('asv').textContent=f(sg,2);$('kkv').textContent=f(K,2);
+const S=[];for(let i=0;i<N;i++){const a=am*Math.exp(sg*gauss())*1e-6;S.push(K/(1.12*Math.sqrt(Math.PI*a)))}
+S.sort((x,y)=>x-y);const lo=S[0],hi=S[Math.floor(N*.995)],nb=40,w=(hi-lo)/nb,h=Array(nb).fill(0);
+S.forEach(s=>{const j=Math.floor((s-lo)/w);if(j>=0&&j<nb)h[j]++});
+const ym=Math.max(...h)/N/w;
+plot('mc',{H:260,x0:lo,x1:hi,y0:0,y1:ym*1.1,xl:'strength (MPa)',yl:'density',rects:h.map((c,j)=>[lo+j*w,lo+(j+1)*w,c/N/w])});
+let sx=0,sy=0,sxx=0,sxy=0,n=0;for(let i=0;i<N;i++){const F=(i+.7)/(N+.4),x=Math.log(S[i]),y=Math.log(-Math.log(1-F));sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;n++}
+const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+$('mo2').innerHTML=`Median strength ${f(S[N/2])} MPa &nbsp; 1st percentile ${f(S[Math.floor(N*.01)])} MPa &nbsp; 0.1th percentile ${f(S[Math.floor(N*.001)])} MPa<br>Effective Weibull modulus from fit ≈ ${f(m,1)} (rough guide 2.6/σ<sub>ln</sub>: a tighter flaw spread gives a larger m)`}
+['sx','sy','txy'].forEach(i=>$(i).oninput=mohr);['m','s0','lv'].forEach(i=>$(i).oninput=wb);
+['ms','ds','mr','dr'].forEach(i=>$(i).oninput=si);['am','asg','kk'].forEach(i=>$(i).oninput=mc);$('run').onclick=mc;
+mohr();wb();si();mc();
+</script>
+</body>
+</html>

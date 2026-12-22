@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coriolis and centrifugal forces in a rotating frame</title>
+<meta name="claude:search" content="An interactive physics explainer on fictitious forces in a rotating, non-inertial frame. Adjust a turntable simulation to compare inertial and rotating views, then follow the derivation of the Coriolis, centrifugal and Euler terms.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef2f3;--fg:#172a33;--line:#b9c8ce;--cor:#c22f6b;--cen:#0b7f79;--path:#9a6a00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10222b;--fg:#e3edef;--line:#37525e;--cor:#ff76aa;--cen:#4fd1c5;--path:#f2c14e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10222b;--fg:#e3edef;--line:#37525e;--cor:#ff76aa;--cen:#4fd1c5;--path:#f2c14e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif}
+main{max-width:780px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.8rem;line-height:1.2}h2{margin-top:2em;border-top:1px solid var(--line);padding-top:.8em;font-size:1.3rem}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+figure{margin:0;text-align:center}canvas{width:100%;max-width:360px;aspect-ratio:1}
+label{display:grid;grid-template-columns:9.5em 1fr 3em;gap:8px;align-items:center}
+input{width:100%;accent-color:var(--cen)}
+button{font:inherit;padding:6px 18px;margin:10px 8px 0 0;background:none;color:inherit;border:1px solid var(--fg);border-radius:4px}
+.m{overflow-x:auto}.cor{color:var(--cor)}.cen{color:var(--cen)}
+</style></head><body><main>
+<h1>Coriolis and centrifugal forces</h1>
+<p>A puck slides on frictionless ice. No real horizontal force acts on it. Watch it from the ground, then from a rotating platform.</p>
+<div class="views">
+<figure><canvas id="a" width="720" height="720" aria-label="Path in the inertial frame"></canvas><figcaption>Inertial frame: a straight line</figcaption></figure>
+<figure><canvas id="b" width="720" height="720" aria-label="Path in the rotating frame"></canvas><figcaption>Rotating frame: a curve</figcaption></figure>
+</div>
+<p>Arrows on the right, per unit mass: <span class="cor">Coriolis</span> and <span class="cen">centrifugal</span>.</p>
+<label>Rotation Ω (rad/s)<input id="W" type="range" min="-3" max="3" step="0.1" value="1"><output></output></label>
+<label>Launch speed<input id="u" type="range" min="0" max="2" step="0.05" value="0.6"><output></output></label>
+<label>Launch angle (°)<input id="th" type="range" min="0" max="360" step="5" value="90"><output></output></label>
+<label>Start radius<input id="d" type="range" min="0" max="0.8" step="0.05" value="0.3"><output></output></label>
+<label>Time (s)<input id="t" type="range" min="0" max="4" step="0.01" value="1"><output></output></label>
+<button id="play">Play</button><button id="reset">Restart</button>
+<p>Launch speed and angle are measured in the inertial frame. Try Ω = 0, then reverse its sign.</p>
+
+<h2>1. How a vector changes in a rotating frame</h2>
+<p>Write any vector as \(\mathbf A=\sum_i A_i\hat{\mathbf e}_i\), with basis vectors fixed to the platform. They turn with angular velocity \(\boldsymbol\Omega\), so \(\dot{\hat{\mathbf e}}_i=\boldsymbol\Omega\times\hat{\mathbf e}_i\). The product rule gives</p>
+<div class="m">\[\left(\frac{d\mathbf A}{dt}\right)_I=\left(\frac{d\mathbf A}{dt}\right)_R+\boldsymbol\Omega\times\mathbf A\]</div>
+<h2>2. Velocity</h2>
+<p>Apply this to the position \(\mathbf r\), with a shared origin on the rotation axis:</p>
+<div class="m">\[\mathbf v_I=\mathbf v_R+\boldsymbol\Omega\times\mathbf r\]</div>
+<h2>3. Acceleration</h2>
+<p>Apply the same rule to \(\mathbf v_I\):</p>
+<div class="m">\[\begin{aligned}\mathbf a_I&=\left(\tfrac{d}{dt}\right)_R(\mathbf v_R+\boldsymbol\Omega\times\mathbf r)+\boldsymbol\Omega\times(\mathbf v_R+\boldsymbol\Omega\times\mathbf r)\\&=\mathbf a_R+2\boldsymbol\Omega\times\mathbf v_R+\dot{\boldsymbol\Omega}\times\mathbf r+\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf r)\end{aligned}\]</div>
+<p>The 2 arises because two equal terms appear: one from differentiating \(\boldsymbol\Omega\times\mathbf r\), one from the turning of \(\mathbf v_R\).</p>
+<h2>4. Newton’s law as seen on the platform</h2>
+<p>Newton’s law holds in the inertial frame, \(\mathbf F=m\mathbf a_I\). Solving for \(m\mathbf a_R\):</p>
+<div class="m">\[m\mathbf a_R=\mathbf F\;\underbrace{-2m\,\boldsymbol\Omega\times\mathbf v_R}_{\text{Coriolis}}\;\underbrace{-m\,\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf r)}_{\text{centrifugal}}\;\underbrace{-m\,\dot{\boldsymbol\Omega}\times\mathbf r}_{\text{Euler}}\]</div>
+<p>The extra terms are called fictitious because no body exerts them. They come from the acceleration of the frame.</p>
+<h2>What each one does</h2>
+<p><span class="cen">Centrifugal:</span> \(m\Omega^2\boldsymbol\rho\), pointing away from the axis (\(\boldsymbol\rho\) is the perpendicular offset from it). It depends only on position.</p>
+<p><span class="cor">Coriolis:</span> perpendicular to \(\mathbf v_R\), so it does no work. For counterclockwise rotation it deflects motion to the right. This is why large weather systems rotate, anticlockwise around lows in the Northern Hemisphere.</p>
+<p>In the plane, with constant Ω and \(\mathbf F=0\):</p>
+<div class="m">\[\ddot x=\Omega^2x+2\Omega\dot y,\qquad\ddot y=\Omega^2y-2\Omega\dot x\]</div>
+<p>With \(z=x+iy\) this is \(\ddot z+2i\Omega\dot z-\Omega^2z=0\), a repeated root \(-i\Omega\), giving \(z(t)=(z_0+w\,t)e^{-i\Omega t}\): the inertial straight line, rotated backwards.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),ids=['W','u','th','d','t'];
+let run=false,last=0;
+function draw(){
+ const [W,u,th,d,t]=ids.map(i=>+$(i).value);
+ ids.forEach(i=>$(i).nextElementSibling.value=(+$(i).value).toFixed(i=='th'?0:1));
+ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+ const vx=u*Math.cos(th*Math.PI/180),vy=u*Math.sin(th*Math.PI/180);
+ const I=s=>[d+vx*s,vy*s];
+ const R=s=>{const [x,y]=I(s),c=Math.cos(W*s),n=Math.sin(W*s);return[c*x+n*y,-n*x+c*y]};
+ [['a',I,W*t],['b',R,0]].forEach(([id,f,rot])=>{
+  const g=$(id).getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,720);g.translate(360,360);
+  const S=p=>[p[0]*220,-p[1]*220];
+  const line=(a,b,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()};
+  g.strokeStyle=css('--line');g.lineWidth=3;g.beginPath();g.arc(0,0,330,0,7);g.stroke();
+  for(let k=0;k<8;k++){const q=rot+k*Math.PI/4;line([0,0],S([1.5*Math.cos(q),1.5*Math.sin(q)]),css('--line'),k?1:5)}
+  for(let s=0;s<t;s+=.02)line(S(f(s)),S(f(Math.min(t,s+.02))),css('--path'),6);
+  const p=f(t),P=S(p);g.fillStyle=css('--fg');g.beginPath();g.arc(...P,11,0,7);g.fill();
+  if(id=='b'){
+   const h=1e-4,q=R(t+h),m=R(t-h),v=[(q[0]-m[0])/(2*h),(q[1]-m[1])/(2*h)];
+   [[[2*W*v[1],-2*W*v[0]],'--cor'],[[W*W*p[0],W*W*p[1]],'--cen']].forEach(([F,c])=>{
+    const L=Math.hypot(...F);if(L<.01)return;
+    const E=[P[0]+F[0]*60,P[1]-F[1]*60],q=Math.atan2(E[1]-P[1],E[0]-P[0]),col=css(c);
+    line(P,E,col,7);for(const s of[2.6,-2.6])line(E,[E[0]+18*Math.cos(q+s),E[1]+18*Math.sin(q+s)],col,7);
+   });
+  }
+ });
+}
+function tick(now){
+ if(!run)return;
+ let t=+$('t').value+Math.min(.05,(now-last)/1000);last=now;$('t').value=t>4?0:t;draw();requestAnimationFrame(tick);
+}
+function set(on){run=on;$('play').textContent=on?'Pause':'Play';if(on){last=performance.now();requestAnimationFrame(tick)}}
+$('play').onclick=()=>set(!run);
+$('reset').onclick=()=>{$('t').value=0;draw()};
+ids.forEach(i=>$(i).oninput=draw);
+matchMedia('(prefers-color-scheme:dark)').onchange=draw;
+new MutationObserver(draw).observe(document.documentElement,{attributes:true});
+draw();
+</script></body></html>

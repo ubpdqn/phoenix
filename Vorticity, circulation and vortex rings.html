@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vorticity, circulation and vortex rings</title>
+<meta name="claude:search" content="Interactive explainer on fluid vorticity, circulation, Kelvin and Helmholtz theorems. Includes a Rankine vortex with draggable loop, an animated smoke ring (vortex pair) and a vortex stretching demo showing why spin rate rises. Like a fluid dynamics lecture with simulations.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f5f8;--fg:#14202b;--mut:#55616e;--card:#fff;--bd:#d3dae2;--ac:#0f766e;--ac2:#6d28d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1620;--fg:#e6edf3;--mut:#93a1b0;--card:#152230;--bd:#26384a;--ac:#2dd4bf;--ac2:#a78bfa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1620;--fg:#e6edf3;--mut:#93a1b0;--card:#152230;--bd:#26384a;--ac:#2dd4bf;--ac2:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:800px;margin:0 auto;padding:16px}
+h1{font:600 1.7rem/1.2 Georgia,"Times New Roman",serif;margin:.2em 0 .1em}
+h2{font:600 1.2rem Georgia,serif;margin:.4em 0}
+.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button,.b{font:inherit;font-size:.92rem;padding:7px 13px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+section{display:none}section.on{display:block}
+canvas{display:block;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:6px;margin:10px auto}
+.sq{max-width:440px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 20px;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:.9rem;color:var(--mut)}
+output{color:var(--fg);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.ro{border-left:3px solid var(--ac);padding:6px 12px;margin:8px 0;font-size:.93rem;font-variant-numeric:tabular-nums}
+.eq{font:1.05rem Georgia,serif;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border-top:1px solid var(--bd);padding:8px 0}
+summary{cursor:pointer;font-weight:600}
+p{margin:.5em 0}
+</style></head><body><main>
+<h1>Vorticity, circulation and vortex rings</h1>
+<p class="sub">Spin in a fluid, how to measure it, and why it can’t simply vanish.</p>
+<nav id="tabs"><button class="on">1 Vorticity &amp; Γ</button><button>2 Theorems</button><button>3 Smoke ring</button><button>4 Stretching</button></nav>
+
+<section id="s0" class="on">
+<p><b>Vorticity</b> is the curl of the velocity field: twice the local angular velocity of a fluid element. <b>Circulation</b> is the flow “around” a closed loop. Stokes’ theorem ties them together: circulation equals the total vorticity passing through the loop.</p>
+<div class="eq">ω = ∇×u &nbsp;&nbsp; Γ = ∮ u·dl = ∬ ω·n dA</div>
+<p>Below is a Rankine vortex: a core spinning like a solid body (ω = 2), surrounded by fluid with u ∝ 1/r and no vorticity at all. Drag the sliders.</p>
+<canvas id="c0" class="sq"></canvas>
+<div class="ctl"><label><span>Core radius a <output></output></span><input type="range" id="a0" min=".3" max="1.5" step=".05" value="1"></label>
+<label><span>Loop radius r <output></output></span><input type="range" id="r0" min=".2" max="3" step=".05" value="1.8"></label></div>
+<div class="ro" id="o0"></div>
+<canvas id="p0"></canvas>
+<p>Outside the core every fluid element is irrotational, yet Γ is non-zero: the loop encloses the vorticity. Circulation is a property of the loop, vorticity of a point.</p>
+</section>
+
+<section id="s1">
+<p>Three results, all for an <b>inviscid</b> fluid with density depending only on pressure and conservative body forces.</p>
+<details open><summary>Kelvin’s circulation theorem</summary>
+<div class="eq">DΓ/Dt = 0 for a material loop</div>
+<p>Follow a loop of fluid particles as it is carried and deformed. Its circulation never changes. Reason: DΓ/Dt = ∮(Du/Dt)·dl + ∮u·d(u), and the second term is the exact differential ∮d(u²/2) = 0. The first term is −∮∇(h+Φ)·dl = 0, since pressure and gravity forces are gradients. Without viscosity, nothing can exert a torque on the loop.</p></details>
+<details open><summary>Helmholtz’s vortex theorems</summary>
+<p><b>1.</b> Vortex lines move with the fluid (they are material lines). Fluid with no vorticity never acquires any.<br>
+<b>2.</b> The strength Γ is the same along a vortex tube, and constant in time.<br>
+<b>3.</b> A vortex tube cannot end inside the fluid. It forms a closed ring, or ends on a boundary or at infinity.</p></details>
+<details><summary>Where they fail</summary>
+<p>Viscosity diffuses vorticity (the ν∇²ω term). Density that varies independently of pressure creates it (baroclinic torque ∇ρ×∇p/ρ²: sea breezes, convection). Non-conservative forces, like Coriolis in a rotating frame, change the relevant circulation. Boundaries are where real flows make vorticity in the first place.</p></details>
+<details><summary>The vorticity equation</summary>
+<div class="eq">Dω/Dt = (ω·∇)u + ν∇²ω</div>
+<p>The first term turns and stretches vortex lines. It is absent in 2D flow, where ω ⟂ the flow plane. Next tabs: a smoke ring is Helmholtz 3 in action, and stretching is Helmholtz 2 plus incompressibility.</p></details>
+</section>
+
+<section id="s2">
+<p>A smoke ring is a closed vortex tube (Helmholtz 3). Each side induces flow on the other that carries the whole ring forward. The picture is a slice through the ring: two cores of opposite spin, with a jet pushed through the middle. White dots are smoke; the violet loop is a material loop around the upper core.</p>
+<canvas id="c2"></canvas>
+<div class="ctl"><label><span>Circulation Γ <output></output></span><input type="range" id="G2" min="1" max="8" step=".5" value="4"></label>
+<label><span>Ring radius R <output></output></span><input type="range" id="R2" min=".5" max="1.6" step=".05" value="1"></label></div>
+<button class="b" id="rs">Release a new puff</button>
+<div class="ro" id="o2"></div>
+<p>Kelvin in action: the loop is stretched and sheared as it travels, yet ∮u·dl around it stays at its starting value. Smoke inside the closed streamlines (the “atmosphere” of the ring) travels with it; the rest is left behind. A bigger ring moves slower for the same Γ, and a thinner core moves faster because of the logarithmic factor.</p>
+</section>
+
+<section id="s3">
+<p>Stretch a vortex tube and it spins faster. Two arguments give the same answer.</p>
+<canvas id="c3"></canvas>
+<div class="ctl"><label><span>Stretch λ = L/L₀ <output></output></span><input type="range" id="l3" min="1" max="5" step=".05" value="1"></label>
+<div><button class="b" id="au">Animate</button></div></div>
+<div class="ro" id="o3"></div>
+<p><b>Via Kelvin/Helmholtz.</b> Water is incompressible, so volume πa²L is fixed and a² ∝ 1/λ. Circulation is fixed, Γ = ωπa², so ω ∝ 1/a² ∝ λ.</p>
+<p><b>Via angular momentum.</b> Each ring of fluid has angular momentum ∝ r²ω. Stretching squeezes every ring to r ∝ 1/√λ and nothing can supply a torque, so ω must rise ∝ λ. It is the skater pulling in their arms.</p>
+<p>Real flows do this constantly: tornadoes under a stretching updraught, bathtub vortices, and the thinning of a smoke ring’s core when the ring expands.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),TAU=Math.PI*2,val=i=>+$('#'+i).value;
+const cols=()=>{const c=getComputedStyle(document.documentElement),g=n=>c.getPropertyValue(n).trim();return{fg:g('--fg'),mut:g('--mut'),ac:g('--ac'),b:g('--ac2'),bd:g('--bd')}};
+function fit(cv,h){const d=devicePixelRatio||1,w=cv.clientWidth;cv.style.height=h+'px';const W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return x}
+document.querySelectorAll('input[type=range]').forEach(i=>{const o=i.previousElementSibling.querySelector('output'),f=()=>o.textContent=(+i.value).toFixed(2).replace(/\.?0+$/,'');i.addEventListener('input',f);f()});
+const c0=$('#c0'),p0=$('#p0'),c2=$('#c2'),c3=$('#c3');
+/* ---- tab 1 ---- */
+const P0=Array.from({length:150},()=>({r:Math.sqrt(Math.random())*3+.05,t:Math.random()*TAU}));
+function d0(dt){const C=cols(),w=c0.clientWidth,x=fit(c0,w),s=w/6.4,c=w/2,a=val('a0'),r=val('r0');
+x.globalAlpha=.16;x.fillStyle=C.ac;x.beginPath();x.arc(c,c,a*s,0,TAU);x.fill();x.globalAlpha=1;x.strokeStyle=C.ac;x.setLineDash([5,4]);x.stroke();x.setLineDash([]);
+x.fillStyle=C.fg;for(const p of P0){p.t+=(p.r<a?1:a*a/(p.r*p.r))*dt;x.globalAlpha=.5;x.fillRect(c+s*p.r*Math.cos(p.t)-1.5,c-s*p.r*Math.sin(p.t)-1.5,3,3)}
+x.globalAlpha=1;x.strokeStyle=C.b;x.lineWidth=2.5;x.beginPath();x.arc(c,c,r*s,0,TAU);x.stroke();x.lineWidth=1;
+x.fillStyle=C.mut;x.font='12px system-ui';x.fillText('core: ω = 2, rigid rotation',8,16);x.fillText('outside: ω = 0, u ∝ 1/r',8,32);
+const m=Math.min(r,a),u=r<a?r:a*a/r,G=TAU*m*m;
+$('#o0').innerHTML=`u<sub>θ</sub>(r) = ${u.toFixed(2)} &nbsp; Γ = 2πr·u<sub>θ</sub> = <b>${G.toFixed(2)}</b><br>Stokes check: ∬ω dA = 2·π·min(r,a)² = ${G.toFixed(2)}<br>${r<a?'Loop inside the core: Γ grows as r².':'Loop encloses the whole core: Γ stays fixed, though the fluid on the loop is irrotational.'}`;
+const w2=p0.clientWidth,y=fit(p0,120),mx=3.2,my=14.2,X=v=>30+v/mx*(w2-42),Y=v=>104-v/my*88;
+y.strokeStyle=C.bd;y.beginPath();y.moveTo(30,10);y.lineTo(30,104);y.lineTo(w2-8,104);y.stroke();
+y.strokeStyle=C.ac;y.lineWidth=2;y.beginPath();for(let i=0;i<=80;i++){const q=mx*i/80,g=TAU*Math.min(q,a)**2;i?y.lineTo(X(q),Y(g)):y.moveTo(X(q),Y(g))}y.stroke();y.lineWidth=1;
+y.fillStyle=C.b;y.beginPath();y.arc(X(r),Y(G),5,0,TAU);y.fill();y.fillStyle=C.mut;y.font='12px system-ui';y.fillText('Γ(r)',36,18);y.fillText('r',w2-14,100)}
+/* ---- tab 3 smoke ring ---- */
+const A2=.04;let S={X:0,P:[],L:[]},G0=0;
+function vel(px,py,X,hd,G){let u=0,v=0;for(const q of[[hd,G],[-hd,-G]]){const dx=px-X,dy=py-q[0],k=q[1]/(TAU*(dx*dx+dy*dy+A2));u-=k*dy;v+=k*dx}return[u,v]}
+function circ(){const hd=val('R2'),G=val('G2'),L=S.L,n=L.length;let s=0;for(let i=0;i<n;i++){const p=L[i],q=L[(i+1)%n],m=vel((p[0]+q[0])/2,(p[1]+q[1])/2,S.X,hd,G);s+=m[0]*(q[0]-p[0])+m[1]*(q[1]-p[1])}return s}
+function reset(){const R=val('R2');S.X=0;S.P=[];S.L=[];for(let i=0;i<520;i++){const t=Math.random()*TAU,k=Math.sqrt(Math.random());S.P.push([1.3*k*Math.cos(t),(R+.55)*k*Math.sin(t)])}
+for(let i=0;i<72;i++){const t=TAU*i/72;S.L.push([.45*Math.cos(t),R+.45*Math.sin(t)])}G0=circ()}
+function d2(dt){const hd=val('R2'),G=val('G2'),U=G/TAU*2*hd/(4*hd*hd+A2),n=6,h=dt*2/n;
+for(let k=0;k<n;k++){const adv=p=>{const a=vel(p[0],p[1],S.X,hd,G),b=vel(p[0]+a[0]*h/2,p[1]+a[1]*h/2,S.X+U*h/2,hd,G);p[0]+=b[0]*h;p[1]+=b[1]*h};S.P.forEach(adv);S.L.forEach(adv);S.X+=U*h}
+const C=cols(),w=c2.clientWidth,H=Math.round(w*.55),x=fit(c2,H),s=w/7.5,sx=p=>w/2+(p-S.X)*s,sy=p=>H/2-p*s;
+x.fillStyle=C.mut;x.globalAlpha=.3;for(let g=-5;g<=5;g++)for(let j=-2;j<=2;j++)x.fillRect(sx(Math.floor(S.X)+g)-1,sy(j)-1,2,2);
+x.globalAlpha=.6;x.fillStyle=C.fg;for(const p of S.P)x.fillRect(sx(p[0])-1,sy(p[1])-1,2,2);
+x.globalAlpha=1;x.strokeStyle=C.b;x.lineWidth=2;x.beginPath();S.L.forEach((p,i)=>i?x.lineTo(sx(p[0]),sy(p[1])):x.moveTo(sx(p[0]),sy(p[1])));x.closePath();x.stroke();x.lineWidth=1;
+x.font='16px system-ui';x.textAlign='center';for(const[q,t]of[[hd,'↺'],[-hd,'↻']]){x.globalAlpha=.35;x.fillStyle=C.ac;x.beginPath();x.arc(w/2,sy(q),.2*s,0,TAU);x.fill();x.globalAlpha=1;x.fillText(t,w/2,sy(q)+(q>0?-.3*s:.5*s))}x.textAlign='left';
+const a=.2,u3=G/(4*Math.PI*hd)*(Math.log(8*hd/a)-.25);
+$('#o2').innerHTML=`2D pair speed Γ/(2πd) = <b>${(G/(TAU*2*hd)).toFixed(2)}</b><br>Round ring, U ≈ Γ/(4πR)·[ln(8R/a) − ¼] = <b>${u3.toFixed(2)}</b> (a = 0.2)<br>Γ around the violet loop: <b>${circ().toFixed(2)}</b> now, ${G0.toFixed(2)} at release`}
+/* ---- tab 4 stretching ---- */
+let ph=0,auto=false,at=0;
+function d3(dt){at+=dt;if(auto){$('#l3').value=3+2*Math.sin(at*.7-1.57);$('#l3').dispatchEvent(new Event('input'))}
+const l=val('l3'),a=1/Math.sqrt(l),L=1.2*l;ph+=1.4*l*dt;
+const C=cols(),w=c3.clientWidth,s=w*.095,H=Math.round(Math.max(170,2*s+70)),x=fit(c3,H),cy=H/2-6,x0=w*.05;
+x.fillStyle=C.ac;x.globalAlpha=.14;x.fillRect(x0,cy-a*s,L*s,2*a*s);x.beginPath();x.ellipse(x0+L*s,cy,a*s*.22,a*s,0,0,TAU);x.fill();x.globalAlpha=1;
+x.strokeStyle=C.ac;x.lineWidth=1.5;x.strokeRect(x0,cy-a*s,L*s,2*a*s);x.beginPath();x.ellipse(x0+L*s,cy,a*s*.22,a*s,0,0,TAU);x.stroke();
+x.strokeStyle=C.b;for(let k=0;k<8;k++){const f=ph+k*TAU/8,c=Math.cos(f);if(c>0){x.globalAlpha=c;const yy=cy+a*s*Math.sin(f);x.beginPath();x.moveTo(x0,yy);x.lineTo(x0+L*s,yy);x.stroke()}}
+x.globalAlpha=1;x.lineWidth=1;x.fillStyle=C.mut;x.font='12px system-ui';x.fillText('side view',x0,14);x.fillText(`L = ${l.toFixed(2)} L₀`,x0,cy+s+18);
+const cx=w*.82;x.fillText('cross-section',cx-34,14);x.strokeStyle=C.mut;x.setLineDash([4,4]);x.beginPath();x.arc(cx,cy,s,0,TAU);x.stroke();x.setLineDash([]);
+x.fillStyle=C.ac;x.globalAlpha=.14;x.beginPath();x.arc(cx,cy,a*s,0,TAU);x.fill();x.globalAlpha=1;x.strokeStyle=C.ac;x.lineWidth=1.5;x.stroke();x.lineWidth=1;
+for(let j=1;j<=4;j++){const n=4*j,r=a*s*j/4.4;for(let i=0;i<n;i++){const f=ph+i*TAU/n;x.fillStyle=j==4&&i==0?C.b:C.fg;x.beginPath();x.arc(cx+r*Math.cos(f),cy-r*Math.sin(f),j==4&&i==0?4:2.2,0,TAU);x.fill()}}
+$('#o3').innerHTML=`Radius a/a₀ = <b>${a.toFixed(2)}</b> &nbsp; Spin ω/ω₀ = <b>${l.toFixed(2)}</b><br>Γ = ωπa² = <b>${(l*a*a).toFixed(2)}</b> Γ₀ (constant) &nbsp; r²ω per fluid ring = <b>${(a*a*l).toFixed(2)}</b> (constant)`}
+/* ---- wiring ---- */
+let act=0,last=performance.now();const draw=[d0,()=>{},d2,d3],secs=document.querySelectorAll('section'),btns=document.querySelectorAll('#tabs button');
+btns.forEach((b,i)=>b.onclick=()=>{act=i;btns.forEach((q,j)=>q.classList.toggle('on',j==i));secs.forEach((q,j)=>q.classList.toggle('on',j==i))});
+$('#rs').onclick=reset;$('#R2').addEventListener('change',reset);$('#G2').addEventListener('change',reset);
+$('#au').onclick=()=>{auto=!auto;$('#au').textContent=auto?'Stop':'Animate'};
+reset();
+(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;draw[act](dt);requestAnimationFrame(f)})(last);
+</script></body></html>

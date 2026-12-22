@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wall Stress and Material Breakage</title>
+<meta name="claude:search" content="Interactive explainer on wall stress in pressurised vessels such as a champagne bottle. Calculates hoop and axial stress, thick-wall (Lamé) stress and burst pressure for glass, concrete, wood and steel, with Griffith flaw strength, stress-strain curves and failure modes. Also known as a thin-walled pressure vessel calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d1b;--mute:#6a675f;--line:#dedad0;--acc:#b8860b;--ok:#2e7d4f;--bad:#c0392b;--warn:#d68910;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--card:#202026;--ink:#ecebe6;--mute:#9b9a93;--line:#36363e;--acc:#e0b040;--ok:#5cc08a;--bad:#ef6b5b;--warn:#f0a840}}
+:root[data-theme="dark"]{--bg:#16161a;--card:#202026;--ink:#ecebe6;--mute:#9b9a93;--line:#36363e;--acc:#e0b040;--ok:#5cc08a;--bad:#ef6b5b;--warn:#f0a840}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0}
+h2{font-size:1.25rem;margin:1.8em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.25em}
+h3{font-size:1rem;margin:.2em 0}
+p{margin:.5em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.eq{font-family:'Courier New',monospace;font-size:.92rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:pre}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ctl{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.ctl input{width:100%}
+.ctl output{text-align:right;font-family:monospace}
+.row{margin:10px 0}.row .lab{display:flex;justify-content:space-between;font-size:.88rem}
+.bar{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%}
+.verdict{font-weight:bold;padding:10px;border-radius:8px;margin-top:10px;border:1px solid}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+svg text{fill:var(--ink);font-family:Georgia,serif}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;background:var(--c);margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+<h1>Wall stress and material breakage</h1>
+<p class="mute">Why does a champagne bottle hold 6 bar, and what changes when the wall is concrete, wood or steel instead of glass?</p>
+
+<h2>1. Stress in a pressurised wall</h2>
+<p>Pressure pushes the wall outward. The wall resists by carrying <b>tension</b> around its circumference (hoop) and along its length (axial). Hoop stress is twice the axial stress, so a cylinder splits along its length first, as a hot dog does.</p>
+<div class="eq">Thin wall (t ≪ r):   σ_hoop = p·r / t     σ_axial = p·r / 2t
+Thick wall (Lamé):   σ_hoop,inner = p·(r_o² + r_i²) / (r_o² − r_i²)
+Brittle flaw (Griffith):  σ_f = K_Ic / (Y·√(π·a))     Y ≈ 1.12 (surface crack)</div>
+
+<div class="card">
+<div class="tabs" id="mat"></div>
+<div class="ctl"><label>Pressure p</label><input type="range" id="p" min="1" max="30" step="0.5" value="6"><output id="pv"></output></div>
+<div class="ctl"><label>Mean radius r</label><input type="range" id="r" min="20" max="100" step="1" value="37" ><output id="rv"></output></div>
+<div class="ctl"><label>Wall t</label><input type="range" id="t" min="1" max="12" step="0.1" value="3.5"><output id="tv"></output></div>
+<div class="ctl"><label>Flaw depth a</label><input type="range" id="a" min="1" max="1000" step="1" value="50"><output id="av"></output></div>
+<div id="res"></div>
+<p class="mute">Defaults approximate a champagne bottle: about 6 bar at 20 °C, 75 mm diameter, sidewall of roughly 3–4 mm. Real bottles are far stronger in the sidewall than in the base and punt, which is where the thick glass and dome shape earn their keep.</p>
+</div>
+
+<h2>2. How materials respond to load</h2>
+<p>Strength alone is not the story. The shape of the stress–strain curve decides whether a structure warns you before it fails.</p>
+<div class="tabs" id="mode"></div>
+<div class="card"><svg id="plot" viewBox="0 0 560 320" width="100%" role="img" aria-label="Stress strain curves"></svg>
+<div class="legend" id="leg"></div>
+<p class="mute" id="note"></p></div>
+
+<h2>3. Material properties</h2>
+<div class="card scroll"><table>
+<tr><th>Material</th><th>E (GPa)</th><th>Tension (MPa)</th><th>Compression (MPa)</th><th>K<sub>Ic</sub> (MPa√m)</th><th>Behaviour</th></tr>
+<tr><td>Soda-lime glass</td><td>70</td><td>30–100 (flaw-limited)</td><td>≈1000</td><td>0.75</td><td>Linear elastic, brittle</td></tr>
+<tr><td>Concrete</td><td>30</td><td>2–4</td><td>25–50</td><td>0.2–0.5</td><td>Quasi-brittle, softens after peak</td></tr>
+<tr><td>Wood, along grain</td><td>12</td><td>≈90</td><td>≈40</td><td>—</td><td>Strong in tension; compression buckles fibres</td></tr>
+<tr><td>Wood, across grain</td><td>0.8</td><td>≈4</td><td>≈6</td><td>—</td><td>Weak; splits along the grain</td></tr>
+<tr><td>Structural steel</td><td>200</td><td>≈250 (yield)</td><td>≈250 (yield)</td><td>≈50+</td><td>Ductile, yields and necks</td></tr>
+</table>
+<p class="mute">Typical round numbers for orientation, not design values. Strength of glass and concrete varies enormously with flaws and mix.</p></div>
+
+<h2>4. Failure behaviour</h2>
+<div class="grid">
+<div class="card"><h3>Glass: flaw-controlled</h3><p>Theoretical strength is about E/10, but microcracks on the surface cut it by two orders of magnitude. Stress concentrates at the crack tip, and once σ·√a reaches K<sub>Ic</sub> the crack runs at about half the speed of sound. Failure is sudden and fragments fly, which is why champagne bottles carry thick walls and a punt. Scratches, impact and thermal shock all enlarge or load flaws.</p></div>
+<div class="card"><h3>Concrete: strong squeezed, weak pulled</h3><p>Tensile strength is about a tenth of compressive. Cracks form early, so tension is carried by embedded steel. Prestressing keeps the concrete in compression, much as a tempered glass surface does. In compression it crushes by internal cracking, with a softening tail rather than a sudden snap.</p></div>
+<div class="card"><h3>Wood: anisotropic</h3><p>Fibres run along the stem. Pulling along the grain is strong; pulling across it is about 20 times weaker. A pressurised wooden barrel loads its staves across the grain in hoop tension, so it needs iron or wooden hoops to carry that load. Moisture, knots, and load duration (creep) all shift the numbers.</p></div>
+<div class="card"><h3>Steel: ductile</h3><p>Dislocations let the metal flow before it breaks. Yield, strain hardening and necking give visible warning, and a pressure vessel will bulge and leak before it bursts (leak-before-break). Design codes lean on this and use yield rather than ultimate strength.</p></div>
+</div>
+
+<h2>5. Take-aways</h2>
+<div class="card"><p>• Thin-wall stress scales as <b>r/t</b>: halving the wall doubles the stress.<br>
+• Brittle materials fail from their <b>worst flaw</b>, not their average strength, so scatter is large and a safety factor of 3–5 is normal.<br>
+• Concrete and glass want to be loaded in <b>compression</b>; wood wants to be loaded <b>along its grain</b>; steel tolerates both and warns you.<br>
+• Thick walls help less than they seem: Lamé stress is highest at the inner surface and falls outward.</p></div>
+</main>
+
+<script>
+const M={
+glass:{n:'Glass',sH:100,sA:100,K:0.75,flaw:1,note:'Strength capped by the Griffith flaw limit.'},
+concrete:{n:'Concrete',sH:3,sA:3,K:0.3,flaw:1,note:'Plain concrete, no reinforcement.'},
+wood:{n:'Wood',sH:4,sA:90,K:0,flaw:0,note:'Staves run along the axis, so hoop stress acts across the grain.'},
+steel:{n:'Steel',sH:250,sA:250,K:0,flaw:0,note:'Yield stress used as the limit.'}};
+let cur='glass',mode='tension';
+const $=id=>document.getElementById(id);
+const tabs=(el,items,get,set)=>{el.innerHTML='';items.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=get()==k?'on':'';b.onclick=()=>{set(k);tabs(el,items,get,set);calc();draw()};el.appendChild(b)})};
+function calc(){
+const p=+$('p').value/10,r=+$('r').value,t=+$('t').value,a=+$('a').value,m=M[cur];
+$('pv').textContent=(p*10).toFixed(1)+' bar';$('rv').textContent=r+' mm';$('tv').textContent=t.toFixed(1)+' mm';$('av').textContent=a+' µm';
+$('a').parentElement.style.display=m.flaw?'grid':'none';
+const sh=p*r/t,sa=p*r/(2*t),ri=r-t/2,ro=r+t/2,lame=p*(ro*ro+ri*ri)/(ro*ro-ri*ri);
+let sH=m.sH,sA=m.sA,gov='nominal strength';
+if(m.flaw){const g=m.K/(1.12*Math.sqrt(Math.PI*a*1e-6));if(g<sH){sH=sA=g;gov='flaw of '+a+' µm (Griffith)'}}
+const uH=sh/sH,uA=sa/sA,u=Math.max(uH,uA),pb=Math.min(sH*t/r,2*sA*t/r)*10;
+const col=x=>x<.5?'var(--ok)':x<1?'var(--warn)':'var(--bad)';
+const bar=(l,v,s,u)=>`<div class="row"><div class="lab"><span>${l}: <b>${v.toFixed(1)} MPa</b></span><span>limit ${s.toFixed(1)} MPa</span></div><div class="bar"><i style="width:${Math.min(u,1)*100}%;background:${col(u)}"></i></div></div>`;
+const ok=u<1;
+$('res').innerHTML=bar('Hoop stress (thin wall)',sh,sH,uH)+bar('Axial stress',sa,sA,uA)+
+`<p class="mute">Thick-wall inner-surface hoop stress (Lamé): ${lame.toFixed(1)} MPa. Limit governed by ${gov}. ${m.note}</p>`+
+`<div class="verdict" style="color:${ok?'var(--ok)':'var(--bad)'};border-color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Holds':'Bursts'} — utilisation ${(u*100).toFixed(0)}%, estimated burst pressure ${pb.toFixed(1)} bar, safety factor ${(1/u).toFixed(1)}${uH>uA?' (hoop governs)':' (axial governs)'}</div>`;
+}
+const C={glass:'#3498db',concrete:'#7f8c8d',woodp:'#a0522d',woodx:'#d4a05a',steel:'#8e44ad'};
+const D={
+tension:{ymax:120,c:[
+['Glass',C.glass,[[0,0],[.07,50]],1],
+['Concrete',C.concrete,[[0,0],[.01,3],[.03,1.2],[.07,.2]],0],
+['Wood ∥ grain',C.woodp,[[0,0],[.75,90]],1],
+['Wood ⊥ grain',C.woodx,[[0,0],[.5,4]],1],
+['Steel',C.steel,[[0,0],[.125,250],[.3,260],[1,330]],0]],
+note:'Glass snaps on a straight line with no warning. Concrete peaks at a few MPa then softens. Steel leaves the chart: its curve keeps going.'},
+compression:{ymax:120,c:[
+['Glass',C.glass,[[0,0],[.17,120],[1,700]],1],
+['Concrete',C.concrete,[[0,0],[.1,25],[.2,35],[.3,30],[.38,12]],1],
+['Wood ∥ grain',C.woodp,[[0,0],[.35,35],[.5,40],[1,36]],0],
+['Wood ⊥ grain',C.woodx,[[0,0],[.5,3],[1,6]],0],
+['Steel',C.steel,[[0,0],[.125,250],[1,330]],0]],
+note:'Glass and steel run off the top (glass crushes near 1000 MPa). Concrete crushes at about 10 times its tensile peak. Wood fibres buckle and flow rather than snap.'}};
+function draw(){
+const d=D[mode],W=560,H=320,L=48,B=34,T=12,R=12,pw=W-L-R,ph=H-T-B;
+const X=x=>L+x/1*pw,Y=y=>T+ph-Math.min(y,d.ymax)/d.ymax*ph;
+let s=`<defs><clipPath id="cp"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+for(let i=0;i<=4;i++){const y=d.ymax*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" font-size="11" text-anchor="end">${y}</text>`}
+for(let i=0;i<=5;i++){const x=i/5;s+=`<text x="${X(x)}" y="${H-16}" font-size="11" text-anchor="middle">${x.toFixed(1)}</text>`}
+s+=`<text x="${L+pw/2}" y="${H-2}" font-size="12" text-anchor="middle">strain (%)</text><text transform="translate(12 ${T+ph/2}) rotate(-90)" font-size="12" text-anchor="middle">stress (MPa)</text><g clip-path="url(#cp)">`;
+d.c.forEach(([n,c,pts,br])=>{
+const pp=pts.map(q=>X(q[0])+','+Y(q[1])).join(' ');
+s+=`<polyline points="${pp}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+const e=pts[pts.length-1];if(br&&e[1]<=d.ymax)s+=`<text x="${X(e[0])}" y="${Y(e[1])+5}" font-size="16" text-anchor="middle" style="fill:${c}">×</text>`});
+s+='</g>';$('plot').innerHTML=s;
+$('leg').innerHTML=d.c.map(q=>`<span style="--c:${q[1]}">${q[0]}</span>`).join('');
+$('note').textContent=d.note+' × marks fracture.';
+}
+tabs($('mat'),Object.entries(M).map(([k,v])=>[k,v.n]),()=>cur,k=>cur=k);
+tabs($('mode'),[['tension','Tension'],['compression','Compression']],()=>mode,k=>mode=k);
+['p','r','t','a'].forEach(i=>$(i).oninput=calc);
+calc();draw();
+</script>
+</body>
+</html>
