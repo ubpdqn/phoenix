@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin and the age of the Earth</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f6;--fg:#17222b;--mute:#566571;--rule:#b9c4cc;--hot:#a8331f;--cool:#1f5f8b;--box:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#101a22;--fg:#e4ebf0;--mute:#9fb0bc;--rule:#344653;--hot:#f08a6c;--cool:#77bbe8;--box:#172530}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 Georgia,serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+main{max-width:44rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1{font-size:1.5rem;line-height:1.15;font-weight:400}
+h2{font-size:1.15rem;font-weight:400;border-top:3px solid var(--hot);padding-top:.6rem;margin-top:2.8rem}
+h3{font-size:1rem}
+mjx-container[display="true"]{font-size:95%!important;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.r{background:var(--box);border-left:4px solid var(--cool);padding:.7rem 1rem}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left}
+label{display:block;margin:.6rem 0}input{width:100%;accent-color:var(--hot)}
+#s{width:100%;height:auto;font:12px sans-serif;fill:var(--fg)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body><main>
+<h1>Kelvin’s cooling Earth, and what it left out</h1>
+<p>In 1862 William Thomson (later Lord Kelvin) asked how long a hot, solid Earth would take to cool until its near-surface temperature gradient matched the one measured in mines.</p>
+
+<h2>1. Kelvin: a solid, conducting Earth</h2>
+<p>Assume the Earth starts at a uniform temperature, its surface is suddenly held cold, heat moves only by conduction, and there are no heat sources. The cooled skin is thin compared with the radius, so curvature can be ignored. Depth is \(z\).</p>
+<p>Fourier’s law \(q=-k\,\partial T/\partial z\) plus energy conservation gives the diffusion equation</p>
+\[\frac{\partial T}{\partial t}=\kappa\frac{\partial^2T}{\partial z^2},\qquad\kappa=\frac{k}{\rho c}\]
+\[T(z,t)=T_s+\Delta T\,\mathrm{erf}\!\left(\frac{z}{2\sqrt{\kappa t}}\right)\]
+<p>Differentiate at the surface and solve for time:</p>
+\[G=\left.\frac{\partial T}{\partial z}\right|_0=\frac{\Delta T}{\sqrt{\pi\kappa t}}\quad\Rightarrow\quad t=\frac{\Delta T^2}{\pi\kappa G^2}\]
+<div class="w"><table>
+<tr><th>Quantity</th><th>Metric value (Kelvin’s, converted)</th></tr>
+<tr><td>Initial excess \(\Delta T\) (melting rock)</td><td>3900 K</td></tr>
+<tr><td>Diffusivity \(\kappa\)</td><td>1.18 × 10⁻⁶ m² s⁻¹</td></tr>
+<tr><td>Surface gradient \(G\)</td><td>36.5 K km⁻¹</td></tr>
+</table></div>
+<p class="r"><b>t ≈ 3.1 × 10¹⁵ s ≈ 98 million years.</b> Kelvin allowed 20 to 400 million years for the uncertainties, and by 1897 favoured 20 to 40 million.</p>
+<p>The cooled layer is only about \(\sqrt{\pi\kappa t}\approx107\) km thick. Below it the model Earth is still at its starting temperature.</p>
+
+<h2>2. A convecting interior under a thin lid</h2>
+<p>John Perry objected in 1895 that if the interior carries heat much better than the crust, the deep Earth can keep feeding the surface gradient for far longer. Today we know the mantle convects by slow solid-state creep. The liquid outer core is real, but the mantle is what controls surface heat loss.</p>
+<p>Simplified model: a conducting lid of fixed thickness \(h\) over an interior that convection keeps at one temperature \(T_i\) (excess over the surface). The lid has a nearly straight profile, so \(G=T_i/h\). The whole sphere, radius \(R\), loses heat through it:</p>
+\[\rho c\,\tfrac43\pi R^3\frac{dT_i}{dt}=-4\pi R^2\,\frac{kT_i}{h}\]
+\[T_i=\Delta T\,e^{-t/\tau},\quad\tau=\frac{Rh}{3\kappa},\quad t=\tau\ln\frac{\Delta T}{Gh}\]
+<p>With \(R=6371\) km and \(h=50\) km: \(\tau\approx2.85\) Gyr and the present \(T_i=Gh\approx1825\) K.</p>
+<p class="r"><b>t ≈ 2.2 billion years</b>, about 22 times Kelvin’s 98 million.</p>
+<p>The answer is very sensitive to \(h\): 100 km gives only about 0.38 Gyr. This is an illustrative lumped model, not Perry’s own calculation, though he also reached ages of billions of years.</p>
+
+<h2>3. Adding radioactive heat</h2>
+<p>Uranium, thorium and potassium-40 release heat at a rate \(H\) per unit volume:</p>
+\[\frac{\partial T}{\partial t}=\kappa\nabla^2T+\frac{H}{\rho c}\]
+<h3>In Kelvin’s conducting model</h3>
+<p>Take crustal heating \(H=H_0e^{-z/d}\), with \(H_0=2.5\ \mu\)W m⁻³ and \(d=10\) km. It supplies \(H_0d=25\) mW m⁻² of surface flux. With \(k=3.2\) W m⁻¹ K⁻¹, only the remaining gradient records cooling:</p>
+\[G_{\rm cool}\approx G-\frac{H_0d}{k}=36.5-7.8=28.7\ \mathrm{K\,km^{-1}}\]
+<p class="r"><b>t ≈ 160 million years.</b> Radioactivity alone does not rescue the conduction model.</p>
+<h3>In the convecting model</h3>
+<p>Let \(P\) be a constant internal heating power and \(A=4\pi R^2\). The interior now relaxes towards \(T_\infty=Ph/(Ak)\) instead of zero:</p>
+\[t=\tau\ln\frac{\Delta T-T_\infty}{Gh-T_\infty}\]
+<p class="r">With \(P=20\) TW and \(h=50\) km, \(T_\infty\approx610\) K and <b>t ≈ 2.8 billion years.</b></p>
+<p>Today’s Earth loses about 47 TW, of which roughly 20 TW (with sizeable uncertainty) is radiogenic. Heating was stronger in the past because the isotopes have been decaying.</p>
+
+<h2>Try the assumptions</h2>
+<label>Surface gradient <b id="Gv"></b><input id="G" type="range" min="20" max="45" step="0.5" value="36.5"></label>
+<label>Initial excess temperature <b id="Tv"></b><input id="T" type="range" min="2000" max="5000" step="100" value="3900"></label>
+<label>Lid thickness <b id="hv"></b><input id="h" type="range" min="30" max="120" step="5" value="50"></label>
+<label>Internal heating <b id="Pv"></b><input id="P" type="range" min="0" max="30" step="1" value="20"></label>
+<p class="r" id="out" aria-live="polite"></p>
+<p>Temperature against depth at Kelvin’s age (red) and the lid model (blue, dashed):</p>
+<svg id="s" viewBox="0 0 360 240" role="img" aria-label="Temperature versus depth for both models"></svg>
+
+<h2>What the true age is</h2>
+<p><b>4.54 ± 0.05 billion years</b>, from radiometric dating of meteorites and lead isotopes (Patterson, 1956). Radioactivity’s decisive contribution was the clock, more than the extra heat.</p>
+<p>None of the cooling models is a reliable clock. They omit latent heat, temperature-dependent viscosity, a changing lid and decaying heat sources. Models 2 and 3 also use a rock value of \(\rho c\) for the whole planet.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),k=3.2,K=1.18e-6,R=6.371e6,A=5.1e14,Gyr=3.156e16;
+function erf(x){const t=1/(1+.3275911*x);return 1-t*(.254829592+t*(-.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x)}
+const f=t=>t<1?(t*1000).toFixed(0)+" million years":t.toFixed(2)+" billion years";
+function go(){
+const G=+$("G").value/1000,D=+$("T").value,h=+$("h").value*1000,P=+$("P").value*1e12;
+$("Gv").textContent=(G*1000)+" K/km";$("Tv").textContent=D+" K";$("hv").textContent=h/1000+" km";$("Pv").textContent=P/1e12+" TW";
+const tk=D*D/(Math.PI*K*G*G),tau=R*h/(3*K),Ti=G*h,Tf=P*h/(A*k);
+const conv=Ti<D?f(tau*Math.log(D/Ti)/Gyr):"no solution (lid too thick for this gradient)";
+const rad=Ti<D&&Ti>Tf?f(tau*Math.log((D-Tf)/(Ti-Tf))/Gyr):"no solution (heating or lid too large)";
+$("out").innerHTML="Kelvin: <b>"+f(tk/Gyr)+"</b><br>Convecting interior: <b>"+conv+"</b><br>Convection plus heating: <b>"+rad+"</b>";
+const X=z=>45+z/300*300,Y=T=>205-T/5000*190;let a="",b="";
+for(let z=0;z<=300;z+=5){a+=X(z)+","+Y(D*erf(z*1000/(2*Math.sqrt(K*tk))))+" ";b+=X(z)+","+Y(Math.min(G*z*1000,Ti,D))+" "}
+let s='<path d="M45 15V205H345" fill="none" stroke="var(--rule)"/>';
+for(let v=0;v<=5000;v+=1000)s+=`<text x="40" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+for(let z=0;z<=300;z+=100)s+=`<text x="${X(z)}" y="220" text-anchor="middle">${z}</text>`;
+s+=`<text x="195" y="236" text-anchor="middle">depth (km)</text><text x="48" y="12">excess T (K)</text><polyline points="${a}" fill="none" stroke="var(--hot)" stroke-width="2.5"/><polyline points="${b}" fill="none" stroke="var(--cool)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
+$("s").innerHTML=s}
+["G","T","h","P"].forEach(i=>$(i).oninput=go);go();
+</script>
+</body></html>
