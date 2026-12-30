@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvin to Heaviside: the telegrapher’s equation</title>
+<script>MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<style>
+:root{color-scheme:light;--bg:#f3f6f5;--fg:#14272c;--k:#a4561b;--h:#08707a;--m:#7a3fa0;--in:#8a9a99;--line:#bccbc9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#102024;--fg:#dce9e7;--k:#e6a15c;--h:#58c4cc;--m:#c99be8;--in:#6f8688;--line:#32494e}}
+body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif}
+h1{font-size:1.7rem;line-height:1.2}h2{margin-top:2em;border-bottom:2px solid var(--line)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden}
+canvas{width:100%;height:260px;display:block;border-bottom:1px solid var(--line)}
+label{display:grid;grid-template-columns:3em 1fr 8.5em;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--h)}button{font:inherit;padding:6px 10px}
+.k{color:var(--k)}.h{color:var(--h)}.m{color:var(--m)}select{font:inherit;padding:6px}
+</style>
+</head>
+<body>
+<h1>The telegrapher’s equation, from Kelvin to Heaviside</h1>
+<p>A line is a chain of small elements: series resistance \(R\) and inductance \(L\), shunt capacitance \(C\) and leakage \(G\), all per unit length. Kirchhoff’s laws on a length \(dx\) give
+\[\partial_x V=-(R+L\,\partial_t)I,\qquad \partial_x I=-(G+C\,\partial_t)V.\]</p>
+
+<h2>1. Kelvin’s cable (1854–55): R and C only</h2>
+<p>With \(L=G=0\), eliminating \(I\) gives a diffusion equation:
+\[V_t=D\,V_{xx},\qquad D=\frac1{RC}.\]
+For a step \(V_0\) applied at \(x=0\) to a semi-infinite line:
+\[V=V_0\,\mathrm{erfc}\!\left(\frac x2\sqrt{\frac{RC}{t}}\right),\quad I=V_0\sqrt{\frac{C}{\pi Rt}}\,e^{-RCx^2/4t}.\]
+The impulse response is
+\[h=\frac x2\sqrt{\frac{RC}{\pi t^3}}\,e^{-RCx^2/4t},\qquad t_{\text{peak}}=\frac{RCx^2}{6}.\]
+The time to reach half amplitude is \(t_{50}\approx1.10\,RCx^2\). This is the <b>law of squares</b>: doubling the length makes the signal four times slower.</p>
+
+<h2>2. Heaviside’s line: add L and G</h2>
+<p>Keeping all four elements:
+\[V_{xx}=LC\,V_{tt}+(RC+LG)\,V_t+RG\,V.\]
+This is a damped wave equation with front speed \(c=1/\sqrt{LC}\). Put \(a=R/L\), \(b=G/C\), \(p=\frac{a+b}2\), \(q=\frac{a-b}2\) and \(V=e^{-pt}u\). Then
+\[u_{tt}=c^2u_{xx}+q^2u.\]
+The \(q^2u\) term smears the wave into a tail. The exact step response, with delay \(\tau=x/c\), is zero for \(t<\tau\), and for \(t\ge\tau\)
+\[\frac{V}{V_0}=e^{-p\tau}+\int_\tau^t e^{-ps}\,\frac{q\tau\,I_1\!\big(q\sqrt{s^2-\tau^2}\big)}{\sqrt{s^2-\tau^2}}\,ds.\]</p>
+
+<h2>3. The Heaviside criterion</h2>
+<p>For \(e^{i\omega t-\gamma x}\), the propagation constant is
+\[\gamma=\alpha+i\beta=\sqrt{(R+i\omega L)(G+i\omega C)}.\]
+No distortion requires the same attenuation \(\alpha\) and the same delay at every frequency, so \(\beta=\omega/v\). Square \(\gamma=\alpha+i\omega/v\) and match terms:
+\[\alpha^2-\frac{\omega^2}{v^2}=RG-\omega^2LC,\qquad \frac{2\alpha}{v}=RC+LG.\]
+The first gives \(v=1/\sqrt{LC}\) and \(\alpha^2=RG\). Substituting into the second:
+\[4RGLC=(RC+LG)^2\;\Longrightarrow\;(RC-LG)^2=0\]
+\[\boxed{\dfrac RL=\dfrac GC}\]
+Then \(q=0\), the tail vanishes, and
+\[V(x,t)=e^{-x\sqrt{RG}}\,f\!\left(t-x\sqrt{LC}\right).\]
+The impedance \(Z_0=\sqrt{L/C}\) is also real and independent of frequency.</p>
+
+<h2>4. Dispersion and dissipation</h2>
+<p>In general
+\[\alpha^2,\ \beta^2=\tfrac12\Big[\sqrt{(R^2+\omega^2L^2)(G^2+\omega^2C^2)}\pm(RG-\omega^2LC)\Big]\]
+(plus for \(\alpha^2\)). <b>Dissipation</b> is \(\alpha(\omega)\); <b>dispersion</b> is the variation of \(v_p=\omega/\beta\).</p>
+<ul>
+<li><b class="k">Kelvin:</b> \(\alpha=\beta=\sqrt{\omega RC/2}\). High frequencies die fastest and travel fastest, with \(v_g=2v_p\).</li>
+<li><b class="h">General line:</b> \(\alpha\) rises from \(\sqrt{RG}\) to \(\frac R2\sqrt{C/L}+\frac G2\sqrt{L/C}\).</li>
+<li><b>Loading:</b> for fixed \(R,C,G\), that high-frequency loss is smallest when \(L=RC/G\). Adding leakage instead also removes distortion, but increases loss.</li>
+</ul>
+
+<h2>Try the line</h2>
+<p><label style="display:block">Input signal <select id="sig"><option value="impulse">Impulse (short pulse)</option><option value="step">Step</option><option value="square" selected>Square wave</option><option value="sine">Sine wave</option></select></label>
+<label style="display:block"><input type="checkbox" id="norm"> Scale each output to the same peak (compare shapes)</label></p>
+<p>T is the pulse width for the impulse and the period for square and sine waves.</p>
+<div id="ctl"></div>
+<p><button id="match">Set L to Heaviside’s value</button> <button id="reset">Reset</button></p>
+<p id="out" aria-live="polite"></p>
+<p><span class="k">━ Kelvin (R, C)</span> &nbsp; <span class="h">━ Heaviside (your L)</span> &nbsp; <span class="m">━ Criterion met (L = RC/G)</span> &nbsp; <span style="color:var(--in)">━ Input</span></p>
+<h3>Input and received signals V/V₀ against time (ms)</h3><canvas id="c1"></canvas>
+<h3>Attenuation α (nepers/km) against frequency (Hz)</h3><canvas id="c2"></canvas>
+<h3>Phase velocity (km/s, log scale) against frequency (Hz)</h3><canvas id="c3"></canvas>
+
+<script>
+const P=[['R','Ω/km',5,200,50],['L','mH/km',.1,3000,1],['G','µS/km',.1,100,5],['C','nF/km',5,300,50],['x','km',10,500,100],['T','ms',1,200,20]];
+const $=id=>document.getElementById(id),S={};
+P.forEach(([n,u,lo,hi,d])=>{
+ const l=document.createElement('label');
+ l.innerHTML=`<i>${n}</i><input type="range" min="0" max="1000" aria-label="${n}"><span></span>`;
+ $('ctl').append(l);
+ const i=l.children[1],o=l.children[2];
+ const s=S[n]={set(v){v=Math.min(hi,Math.max(lo,v));s.v=v;i.value=1000*Math.log(v/lo)/Math.log(hi/lo);o.textContent=+v.toPrecision(3)+' '+u},d};
+ i.oninput=()=>{s.set(lo*(hi/lo)**(i.value/1000));draw()};s.set(d);
+});
+function erfc(z){const t=1/(1+.5*z);return t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))))}
+// I1(z)*exp(-z), for z >= 0
+function I1s(z){if(z>30)return(1-3/(8*z)-15/(128*z*z))/Math.sqrt(2*Math.PI*z);
+ let term=z/2,sum=term;for(let k=1;k<80;k++){term*=z*z/4/(k*(k+1));sum+=term}return sum*Math.exp(-z)}
+function step(R,L,G,C,x,tmax){
+ const p=(R/L+G/C)/2,q=Math.abs(R/L-G/C)/2,tau=x*Math.sqrt(L*C),N=1500,a=[[tau,Math.exp(-p*tau)]];
+ if(tau>=tmax)return()=>0;
+ const f=s=>{const w=Math.sqrt(Math.max(0,s*s-tau*tau));
+  return q*w<1e-6?Math.exp(-p*s)*q*q*tau/2:q*tau*I1s(q*w)*Math.exp(q*w-p*s)/w};
+ let prev=f(tau),s=tau,v=a[0][1];
+ for(let k=1;k<=N;k++){const n=tau+(tmax-tau)*(k/N)**2,y=f(n);v+=(y+prev)*(n-s)/2;a.push([n,v]);s=n;prev=y}
+ return t=>{if(t<tau)return 0;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;a[m][0]<t?lo=m:hi=m}
+  const[A,B]=[a[lo],a[hi]];return A[1]+(B[1]-A[1])*Math.min(1,(t-A[0])/(B[0]-A[0]))};
+}
+function plot(id,series,x0,x1,logx,logy){
+ const c=$(id),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+ const g=c.getContext('2d');g.scale(r,r);
+ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+ const tx=v=>logx?Math.log10(v):v,ty=v=>logy?Math.log10(v):v;
+ const all=series.flatMap(s=>s.d.map(d=>ty(d[1])));
+ const y0=logy?Math.floor(Math.min(...all)):Math.min(0,...all)*1.08,y1=logy?Math.ceil(Math.max(...all)):Math.max(...all,1e-9)*1.08;
+ const X=v=>48+(W-60)*(tx(v)-tx(x0))/(tx(x1)-tx(x0)),Y=v=>H-24-(H-34)*(ty(v)-y0)/(y1-y0);
+ g.font='12px Georgia';g.fillStyle=css('--fg');g.strokeStyle=css('--line');
+ for(let k=0;k<=4;k++){
+  const yv=y0+(y1-y0)*k/4,y=H-24-(H-34)*k/4;g.beginPath();g.moveTo(48,y);g.lineTo(W-12,y);g.stroke();
+  g.fillText((+(logy?10**yv:yv).toPrecision(2)).toString(),2,y+4);
+  const xv=tx(x0)+(tx(x1)-tx(x0))*k/4;
+  g.fillText(+(logx?10**xv:xv).toPrecision(2),48+(W-60)*k/4-(k==4?24:6),H-6);
+ }
+ g.lineWidth=2.2;series.forEach(s=>{g.strokeStyle=css(s.c);g.beginPath();s.d.forEach((d,i)=>g[i?'lineTo':'moveTo'](X(d[0]),Y(d[1])));g.stroke()});
+}
+function draw(){
+ const R=S.R.v,L=S.L.v*1e-3,G=S.G.v*1e-6,C=S.C.v*1e-9,x=S.x.v,T=S.T.v/1000,sig=$('sig').value;
+ const LH=R*C/G,tau=x*Math.sqrt(L*C),tauH=x*Math.sqrt(LH*C),tk=R*C*x*x;
+ let tmax=Math.max(3*tk,3*tau,3*tauH);
+ if(sig!='step')tmax=Math.max(Math.min(tmax,12*T),3*tau,3*tauH,4*T);
+ // input as a list of jumps [time, size]
+ const jumps=[];
+ if(sig=='step')jumps.push([0,1]);
+ if(sig=='impulse')jumps.push([0,1],[T,-1]);
+ if(sig=='square')for(let j=0;j*T/2<tmax;j++)jumps.push([j*T/2,j==0?1:j%2?-2:2]);
+ if(sig=='sine'){const M=1200,d=tmax/M,w=2*Math.PI/T;for(let j=0;j<M;j++)jumps.push([(j+.5)*d,Math.sin(w*(j+1)*d)-Math.sin(w*j*d)])}
+ const input=t=>sig=='step'?1:sig=='impulse'?(t<T?1:0):sig=='square'?((t%T)<T/2?1:-1):Math.sin(2*Math.PI*t/T);
+ const ts=Array.from({length:801},(_,i)=>tmax*i/800);
+ const out=f=>{let d=ts.map(t=>{let v=0;for(const[t0,a]of jumps){if(t0>t)break;v+=a*f(t-t0)}return v});
+  if($('norm').checked){const m=Math.max(...d.map(Math.abs));if(m>1e-9)d=d.map(v=>v/m)}
+  return d.map((v,i)=>[ts[i]*1000,v])};
+ const kel=t=>t>0?erfc(x/2*Math.sqrt(R*C/t)):0;
+ plot('c1',[{c:'--in',d:ts.map(t=>[t*1000,input(t)])},{c:'--k',d:out(kel)},{c:'--h',d:out(step(R,L,G,C,x,tmax))},{c:'--m',d:out(step(R,LH,G,C,x,tmax))}],0,tmax*1000);
+ const gam=(f,L,G)=>{const w=2*Math.PI*f,m=Math.hypot(R,w*L)*Math.hypot(G,w*C),d=R*G-w*w*L*C;
+  const big=Math.sqrt((m+Math.abs(d))/2),small=w*(R*C+L*G)/(2*big);
+  return d>0?[big,small]:[small,big]};
+ const lines=[['--k',0,0],['--h',L,G],['--m',LH,G]];
+ const fr=Array.from({length:200},(_,i)=>10**(i*5/199));
+ const curves=fn=>lines.map(([c,l,g])=>({c,d:fr.map(f=>[f,fn(f,gam(f,l,g))])}));
+ plot('c2',curves((f,a)=>a[0]),1,1e5,true);
+ plot('c3',curves((f,a)=>2*Math.PI*f/a[1]),1,1e5,true,true);
+ let msg=`Heaviside L = RC/G = <b>${(LH*1000).toPrecision(3)} mH/km</b>. ${Math.abs(L/LH-1)<.02?'<b>Your line is distortionless.</b>':L<LH?'Your line is under-inductive.':'Your line is over-inductive.'}<br>Matched line: delay ${(tauH*1000).toPrecision(3)} ms, gain ${Math.exp(-x*Math.sqrt(R*G)).toPrecision(2)} at all frequencies.`;
+ if(sig=='sine'){const f=1/T;msg+=`<br>Steady state at ${f.toPrecision(3)} Hz (gain, phase lag): `+lines.map(([c,l,g],i)=>{const[a,b]=gam(f,l,g);return `${['Kelvin','yours','matched'][i]} ${Math.exp(-a*x).toPrecision(2)}, ${(b*x*180/Math.PI).toFixed(0)}°`}).join('; ')+'.'}
+ if(sig!='step'&&sig!='impulse'&&tmax/T>60)msg+='<br>Many cycles in this window: increase T for an accurate trace.';
+ $('out').innerHTML=msg;
+}
+$('sig').onchange=$('norm').onchange=draw;
+$('match').onclick=()=>{S.L.set(S.R.v*S.C.v/S.G.v);draw()}; // Ω·nF/µS gives mH
+$('reset').onclick=()=>{for(const n in S)S[n].set(S[n].d);draw()};
+addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);draw();
+</script>
+</body>
+</html>

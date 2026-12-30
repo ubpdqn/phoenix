@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heaviside Telegrapher's Equations – Lumped Model, Solutions & Criterion</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --border: #2d3a4f;
+    --text: #e7ecf3;
+    --muted: #8b9bb4;
+    --accent: #3b82f6;
+    --accent2: #22d3ee;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.4rem;
+  }
+  h2 {
+    font-size: 1.35rem;
+    color: var(--accent2);
+    margin: 2rem 0 0.8rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.3rem;
+  }
+  h3 { font-size: 1.1rem; color: var(--accent); margin: 1.4rem 0 0.5rem; }
+  p, li { color: var(--muted); margin-bottom: 0.7rem; }
+  .lead { font-size: 1.05rem; color: var(--text); margin-bottom: 1.5rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.2rem 0;
+  }
+  .eq-box {
+    background: #0d1219;
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    border-radius: 0 8px 8px 0;
+    overflow-x: auto;
+  }
+  .criterion {
+    border-left-color: var(--good);
+    background: linear-gradient(90deg, rgba(52,211,153,0.08), transparent);
+  }
+  .lumped-svg {
+    width: 100%;
+    max-width: 720px;
+    margin: 1rem auto;
+    display: block;
+    background: #0d1219;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--muted);
+    gap: 0.3rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .val {
+    font-family: ui-monospace, monospace;
+    color: var(--accent2);
+    font-size: 0.9rem;
+  }
+  select, button {
+    background: #0d1219;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  button {
+    background: var(--accent);
+    border: none;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  button:hover { background: #2563eb; }
+  canvas {
+    width: 100%;
+    height: 320px;
+    background: #0d1219;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: block;
+    margin-top: 0.8rem;
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+  }
+  .badge {
+    background: #0d1219;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.35rem 0.7rem;
+  }
+  .badge.good { border-color: var(--good); color: var(--good); }
+  .badge.warn { border-color: var(--warn); color: var(--warn); }
+  .badge.bad  { border-color: var(--bad);  color: var(--bad); }
+  ul { padding-left: 1.4rem; }
+  .note { font-size: 0.9rem; color: var(--muted); font-style: italic; }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Heaviside Telegrapher’s Equations</h1>
+<p class="lead">
+  Lumped-element model, the governing PDEs, analytical solutions, the distortionless (Heaviside) criterion,
+  and interactive exploration of how the primary line parameters affect impulse, square-wave and sine-wave propagation.
+</p>
+
+<!-- ========== 1. LUMPED MODEL ========== -->
+<h2>1. Lumped-Element Model of a Transmission Line</h2>
+<p>
+  A uniform transmission line is modelled as a cascade of infinitesimal segments of length \(\Delta x\).
+  Each segment contains four primary constants (per unit length):
+</p>
+<ul>
+  <li><strong>\(R\)</strong> – series resistance (Ω/m)</li>
+  <li><strong>\(L\)</strong> – series inductance (H/m)</li>
+  <li><strong>\(G\)</strong> – shunt conductance (S/m)</li>
+  <li><strong>\(C\)</strong> – shunt capacitance (F/m)</li>
+</ul>
+
+<div class="card">
+  <svg class="lumped-svg" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+    <!-- left node -->
+    <circle cx="40" cy="70" r="5" fill="#3b82f6"/>
+    <text x="40" y="95" fill="#8b9bb4" font-size="12" text-anchor="middle">x</text>
+    <!-- series R -->
+    <rect x="70" y="55" width="70" height="30" rx="4" fill="none" stroke="#f87171" stroke-width="2"/>
+    <text x="105" y="75" fill="#f87171" font-size="13" text-anchor="middle">R Δx</text>
+    <!-- series L -->
+    <path d="M160 70 Q175 40 190 70 Q205 100 220 70 Q235 40 250 70" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <text x="205" y="45" fill="#22d3ee" font-size="13" text-anchor="middle">L Δx</text>
+    <!-- right node -->
+    <circle cx="280" cy="70" r="5" fill="#3b82f6"/>
+    <text x="280" y="95" fill="#8b9bb4" font-size="12" text-anchor="middle">x+Δx</text>
+    <!-- connecting wires -->
+    <line x1="45" y1="70" x2="70" y2="70" stroke="#e7ecf3" stroke-width="2"/>
+    <line x1="250" y1="70" x2="275" y2="70" stroke="#e7ecf3" stroke-width="2"/>
+    <!-- shunt G -->
+    <line x1="280" y1="75" x2="280" y2="130" stroke="#e7ecf3" stroke-width="2"/>
+    <rect x="260" y="130" width="40" height="25" rx="3" fill="none" stroke="#fbbf24" stroke-width="2"/>
+    <text x="280" y="148" fill="#fbbf24" font-size="12" text-anchor="middle">G Δx</text>
+    <!-- shunt C -->
+    <line x1="280" y1="155" x2="280" y2="170" stroke="#e7ecf3" stroke-width="2"/>
+    <line x1="265" y1="170" x2="295" y2="170" stroke="#34d399" stroke-width="2.5"/>
+    <line x1="265" y1="180" x2="295" y2="180" stroke="#34d399" stroke-width="2.5"/>
+    <text x="280" y="200" fill="#34d399" font-size="12" text-anchor="middle">C Δx</text>
+    <line x1="280" y1="180" x2="280" y2="210" stroke="#e7ecf3" stroke-width="2"/>
+    <!-- ground -->
+    <line x1="265" y1="210" x2="295" y2="210" stroke="#8b9bb4" stroke-width="2"/>
+    <line x1="270" y1="215" x2="290" y2="215" stroke="#8b9bb4" stroke-width="1.5"/>
+    <line x1="275" y1="220" x2="285" y2="220" stroke="#8b9bb4" stroke-width="1"/>
+    <!-- voltage labels -->
+    <text x="40" y="35" fill="#e7ecf3" font-size="13" text-anchor="middle">V(x,t)</text>
+    <text x="280" y="35" fill="#e7ecf3" font-size="13" text-anchor="middle">V(x+Δx,t)</text>
+    <!-- current arrow -->
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#3b82f6"/>
+      </marker>
+    </defs>
+    <line x1="50" y1="50" x2="100" y2="50" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="75" y="45" fill="#3b82f6" font-size="12" text-anchor="middle">I(x,t)</text>
+    <!-- next section hint -->
+    <text x="360" y="75" fill="#8b9bb4" font-size="14">⋯ cascade of identical segments ⋯</text>
+    <text x="360" y="100" fill="#8b9bb4" font-size="12">(continuum limit Δx → 0)</text>
+  </svg>
+  <p class="note">Each infinitesimal section contains series \(R\Delta x\) and \(L\Delta x\) together with shunt \(G\Delta x\) and \(C\Delta x\).</p>
+</div>
+
+<!-- ========== 2. EQUATIONS ========== -->
+<h2>2. The Telegrapher’s Equations</h2>
+<p>
+  Applying Kirchhoff’s laws to one segment and taking the continuum limit \(\Delta x\to 0\) yields the coupled first-order system:
+</p>
+
+<div class="eq-box">
+  $$
+  \frac{\partial V}{\partial x} = -L\frac{\partial I}{\partial t} - R I
+  $$
+  $$
+  \frac{\partial I}{\partial x} = -C\frac{\partial V}{\partial t} - G V
+  $$
+</div>
+
+<p>Eliminating either variable produces the second-order telegrapher’s equation (shown for voltage):</p>
+
+<div class="eq-box">
+  $$
+  \frac{\partial^2 V}{\partial x^2} = LC\frac{\partial^2 V}{\partial t^2} + (RC + GL)\frac{\partial V}{\partial t} + RG\, V
+  $$
+</div>
+
+<p>An identical equation holds for the current \(I(x,t)\).</p>
+
+<!-- ========== 3. SOLUTIONS ========== -->
+<h2>3. Solutions</h2>
+
+<h3>3.1 Lossless line (\(R=0\), \(G=0\))</h3>
+<p>The equation reduces to the classical wave equation</p>
+<div class="eq-box">
+  $$
+  \frac{\partial^2 V}{\partial x^2} = LC\frac{\partial^2 V}{\partial t^2}
+  $$
+</div>
+<p>with general solution (d’Alembert)</p>
+<div class="eq-box">
+  $$
+  V(x,t) = f\bigl(x - vt\bigr) + g\bigl(x + vt\bigr),\qquad
+  v = \frac{1}{\sqrt{LC}}
+  $$
+</div>
+<p>Arbitrary waveforms travel at constant speed \(v\) without distortion or attenuation. The characteristic impedance is real and frequency-independent: \(Z_0=\sqrt{L/C}\).</p>
+
+<h3>3.2 Distortionless (Heaviside) line</h3>
+<p>When the Heaviside condition holds (see §4), a change of dependent variable</p>
+<div class="eq-box">
+  $$
+  V(x,t) = e^{-\alpha x}\,u(x,t)
+  $$
+</div>
+<p>reduces the telegrapher equation to the ordinary wave equation for \(u\). Consequently</p>
+<div class="eq-box">
+  $$
+  V(x,t) = e^{-\alpha x}\Bigl[f\bigl(x-vt\bigr)+g\bigl(x+vt\bigr)\Bigr],
+  \qquad
+  \alpha=\sqrt{RG}=R\sqrt{\frac{C}{L}},\quad
+  v=\frac{1}{\sqrt{LC}}.
+  $$
+</div>
+<p>Waveforms keep their shape while suffering a frequency-independent exponential attenuation \(e^{-\alpha x}\). Phase velocity and characteristic impedance remain exactly the same as in the lossless case.</p>
+
+<h3>3.3 General lossy line</h3>
+<p>In the frequency domain a harmonic wave \(e^{j\omega t}\) propagates with complex propagation constant</p>
+<div class="eq-box">
+  $$
+  \gamma(\omega)=\sqrt{(R+j\omega L)(G+j\omega C)}=\alpha(\omega)+j\beta(\omega).
+  $$
+</div>
+<p>Both attenuation \(\alpha(\omega)\) and phase constant \(\beta(\omega)\) are in general nonlinear functions of frequency → dispersion and frequency-dependent loss → waveform distortion. The time-domain Green’s function involves modified Bessel functions; an impulsive excitation at \(x=0\) produces, for \(x>0\),</p>
+<div class="eq-box">
+  $$
+  V(x,t)\propto e^{-(R/2L+G/2C)t}\,I_0\!\Bigl(\tfrac12\sqrt{(R/L-G/C)^2}\,t\sqrt{LC}\Bigr)
+  \;\theta\!\bigl(t-x\sqrt{LC}\bigr)
+  $$
+  (plus a singular front term). The argument of the Bessel function vanishes precisely when the Heaviside condition is satisfied, recovering pure exponential decay of a non-dispersive front.
+</div>
+
+<!-- ========== 4. HEAVISIDE CRITERION ========== -->
+<h2>4. The Heaviside Criterion</h2>
+<div class="eq-box criterion">
+  $$
+  \frac{R}{L}=\frac{G}{C}\qquad\bigl(\text{or equivalently }RC=LG\bigr)
+  $$
+</div>
+<p>
+  Under this single algebraic condition the line becomes <strong>distortionless</strong>:
+</p>
+<ul>
+  <li>attenuation constant \(\alpha=\sqrt{RG}\) is independent of frequency,</li>
+  <li>phase velocity \(v_p=1/\sqrt{LC}\) is independent of frequency,</li>
+  <li>characteristic impedance \(Z_0=\sqrt{L/C}\) is real and frequency-independent,</li>
+  <li>any waveform travels without change of shape (only an overall exponential decay).</li>
+</ul>
+<p>
+  Historically Heaviside showed that ordinary cables satisfy \(RC\gg LG\). The remedy is to <em>increase</em> inductance (loading coils) or, less practically, leakage conductance until the ratios match. This insight enabled long-distance telephony without severe pulse distortion.
+</p>
+
+<!-- ========== 5. INTERACTIVE SIMULATION ========== -->
+<h2>5. Interactive Parameter Exploration</h2>
+<p>
+  A finite-length line is approximated by a cascade of lumped \(RLGC\) sections.
+  You can choose the input waveform and vary the four primary parameters.
+  The voltage observed at the far end (and a few intermediate points) is plotted in real time.
+</p>
+
+<div class="card">
+  <div class="controls">
+    <label>
+      Input waveform
+      <select id="waveType">
+        <option value="impulse">Impulse (narrow Gaussian)</option>
+        <option value="square">Square pulse</option>
+        <option value="sine">Sine burst</option>
+      </select>
+    </label>
+    <label>
+      R (Ω/m) <span class="val" id="Rval">0.5</span>
+      <input type="range" id="R" min="0" max="5" step="0.05" value="0.5">
+    </label>
+    <label>
+      L (µH/m) <span class="val" id="Lval">1.0</span>
+      <input type="range" id="L" min="0.2" max="5" step="0.05" value="1.0">
+    </label>
+    <label>
+      G (mS/m) <span class="val" id="Gval">0.5</span>
+      <input type="range" id="G" min="0" max="5" step="0.05" value="0.5">
+    </label>
+    <label>
+      C (pF/m) <span class="val" id="Cval">100</span>
+      <input type="range" id="C" min="20" max="400" step="5" value="100">
+    </label>
+  </div>
+
+  <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin:0.8rem 0;">
+    <button id="runBtn">Run Simulation</button>
+    <button id="resetBtn" style="background:#374151;">Reset defaults</button>
+    <button id="heavisideBtn" style="background:#059669;">Set Heaviside condition</button>
+  </div>
+
+  <div class="status">
+    <span class="badge" id="ratioBadge">R/L vs G/C</span>
+    <span class="badge" id="alphaBadge">α ≈ …</span>
+    <span class="badge" id="vBadge">v ≈ …</span>
+    <span class="badge" id="z0Badge">Z₀ ≈ …</span>
+  </div>
+
+  <canvas id="plot" width="900" height="320"></canvas>
+  <p class="note" style="margin-top:0.6rem;">
+    Blue = voltage at load end · Cyan/green/orange = intermediate taps · Dashed white = ideal lossless reference (scaled).
+    Vertical scale is normalised; absolute amplitude depends on attenuation.
+  </p>
+</div>
+
+<script>
+(function(){
+  // ---------- UI elements ----------
+  const Rsl = document.getElementById('R');
+  const Lsl = document.getElementById('L');
+  const Gsl = document.getElementById('G');
+  const Csl = document.getElementById('C');
+  const waveSel = document.getElementById('waveType');
+  const canvas = document.getElementById('plot');
+  const ctx = canvas.getContext('2d');
+
+  function updateLabels(){
+    document.getElementById('Rval').textContent = (+Rsl.value).toFixed(2);
+    document.getElementById('Lval').textContent = (+Lsl.value).toFixed(2);
+    document.getElementById('Gval').textContent = (+Gsl.value).toFixed(2);
+    document.getElementById('Cval').textContent = Csl.value;
+  }
+  [Rsl,Lsl,Gsl,Csl].forEach(el => el.addEventListener('input', updateLabels));
+  updateLabels();
+
+  document.getElementById('resetBtn').onclick = () => {
+    Rsl.value = 0.5; Lsl.value = 1.0; Gsl.value = 0.5; Csl.value = 100;
+    updateLabels(); run();
+  };
+  document.getElementById('heavisideBtn').onclick = () => {
+    // enforce R/L = G/C  (G in mS, C in pF → convert carefully)
+    // R (Ω/m), L (µH/m)=L*1e-6 H/m, G (mS/m)=G*1e-3 S/m, C (pF/m)=C*1e-12 F/m
+    // R/L = G/C  ⇒  R/(L*1e-6) = (G*1e-3)/(C*1e-12)  ⇒  R/L *1e6 = G/C *1e9  ⇒ R/L = (G/C)*1e3
+    // ⇒ G = R * C / (L * 1000)
+    const R = +Rsl.value, L = +Lsl.value, C = +Csl.value;
+    const G = R * C / (L * 1000);
+    Gsl.value = Math.min(5, Math.max(0, G));
+    updateLabels();
+    run();
+  };
+  document.getElementById('runBtn').onclick = run;
+  waveSel.onchange = run;
+
+  // ---------- Simulation ----------
+  // Units: we work in consistent SI inside the solver.
+  // Discrete line: N sections, each of length dx metres.
+  // Time step chosen for stability (CFL-like).
+
+  function run(){
+    const R = +Rsl.value;                 // Ω/m
+    const L = +Lsl.value * 1e-6;           // H/m
+    const G = +Gsl.value * 1e-3;           // S/m
+    const C = +Csl.value * 1e-12;          // F/m
+
+    // derived quantities
+    const v  = 1/Math.sqrt(L*C);           // m/s
+    const Z0 = Math.sqrt(L/C);             // Ω
+    const alpha = Math.sqrt(R*G);          // Np/m  (exact only when Heaviside)
+    const ratioRL = R/L;
+    const ratioGC = G/C;
+    const match = Math.abs(ratioRL - ratioGC) / (ratioRL + ratioGC + 1e-30) < 0.05;
+
+    // badges
+    const rb = document.getElementById('ratioBadge');
+    rb.textContent = `R/L = ${ratioRL.toExponential(2)}  |  G/C = ${ratioGC.toExponential(2)}`;
+    rb.className = 'badge ' + (match ? 'good' : 'warn');
+    document.getElementById('alphaBadge').textContent = `α ≈ ${alpha.toFixed(4)} Np/m`;
+    document.getElementById('vBadge').textContent = `v ≈ ${(v/1e8).toFixed(3)} × 10⁸ m/s`;
+    document.getElementById('z0Badge').textContent = `Z₀ ≈ ${Z0.toFixed(1)} Ω`;
+
+    // discrete line parameters
+    const length = 1000;          // metres
+    const N = 120;                // number of sections
+    const dx = length / N;
+    const dt = 0.4 * dx * Math.sqrt(L*C); // stable CFL factor
+    const steps = Math.floor(1.6 * length / (v * dt)); // simulate ~1.6 transit times
+
+    // series impedance & shunt admittance per section
+    const Rs = R * dx, Ls = L * dx, Gs = G * dx, Cs = C * dx;
+
+    // state: voltage at nodes 0…N, current in series branches 0…N-1
+    let V = new Float64Array(N+1);
+    let I = new Float64Array(N);
+    // history for plotting a few probes
+    const probes = [Math.floor(N*0.25), Math.floor(N*0.5), Math.floor(N*0.75), N];
+    const hist = probes.map(() => []);
+    const tHist = [];
+
+    // input waveform generator
+    const wave = waveSel.value;
+    function source(t){
+      if (wave === 'impulse'){
+        const sigma = 8*dt;
+        const t0 = 40*dt;
+        return Math.exp(-0.5*((t-t0)/sigma)**2);
+      } else if (wave === 'square'){
+        const t0 = 30*dt, width = 80*dt;
+        return (t >= t0 && t < t0+width) ? 1 : 0;
+      } else { // sine burst
+        const t0 = 25*dt, T = 60*dt, f = 1/(30*dt);
+        if (t < t0 || t > t0+T) return 0;
+        return Math.sin(2*Math.PI*f*(t-t0)) * Math.sin(Math.PI*(t-t0)/T)**2;
+      }
+    }
+
+    // simple leap-frog / trapezoidal update
+    for (let n = 0; n < steps; n++){
+      const t = n * dt;
+      // update currents (series branches)
+      for (let k = 0; k < N; k++){
+        const dV = V[k] - V[k+1];
+        I[k] += dt/Ls * (dV - Rs*I[k]);
+      }
+      // update voltages (shunt nodes) – node 0 is driven
+      V[0] = source(t);
+      for (let k = 1; k <= N; k++){
+        const iIn  = (k===0) ? 0 : I[k-1];
+        const iOut = (k===N) ? 0 : I[k];   // open-circuit load
+        V[k] += dt/Cs * (iIn - iOut - Gs*V[k]);
+      }
+      // record
+      if (n % 2 === 0){
+        tHist.push(t);
+        probes.forEach((p,i) => hist[i].push(V[p]));
+      }
+    }
+
+    // also compute ideal lossless reference (just the source delayed)
+    const delay = length * Math.sqrt(L*C);
+    const ref = tHist.map(t => source(t - delay) * Math.exp(-alpha*length*0.3)); // mild attenuation for visibility
+
+    // ---------- drawing ----------
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#0d1219';
+    ctx.fillRect(0,0,W,H);
+
+    // find max abs for scaling
+    let maxAbs = 1e-9;
+    hist.forEach(h => h.forEach(v => { maxAbs = Math.max(maxAbs, Math.abs(v)); }));
+    ref.forEach(v => { maxAbs = Math.max(maxAbs, Math.abs(v)); });
+    const scale = (H*0.4) / maxAbs;
+    const mid = H*0.55;
+
+    // grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < H; y += 40){
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+
+    // time axis label
+    ctx.fillStyle = '#8b9bb4';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('time →', W-50, H-8);
+
+    // reference (dashed)
+    ctx.setLineDash([4,4]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ref.forEach((v,i) => {
+      const x = (i/(ref.length-1))*W;
+      const y = mid - v*scale;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // intermediate probes
+    const colors = ['#22d3ee','#34d399','#fbbf24','#3b82f6'];
+    hist.forEach((h, idx) => {
+      ctx.strokeStyle = colors[idx];
+      ctx.lineWidth = idx === hist.length-1 ? 2.5 : 1.5;
+      ctx.beginPath();
+      h.forEach((v,i) => {
+        const x = (i/(h.length-1))*W;
+        const y = mid - v*scale;
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    });
+
+    // legend
+    ctx.font = '11px sans-serif';
+    const labels = ['¼ length','½ length','¾ length','load end'];
+    labels.forEach((lab,i) => {
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(12, 12+i*16, 14, 8);
+      ctx.fillStyle = '#e7ecf3';
+      ctx.fillText(lab, 30, 20+i*16);
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillText('ideal delayed ref (dashed)', 30, 20+labels.length*16);
+  }
+
+  // initial run
+  run();
+})();
+</script>
+
+<footer>
+  Oliver Heaviside (1850–1925) introduced the modern transmission-line model and the distortionless condition that made long-distance telegraphy and telephony practical.
+  Interactive demonstration uses a discrete RLGC cascade (leap-frog integration).
+</footer>
+
+</body>
+</html>
