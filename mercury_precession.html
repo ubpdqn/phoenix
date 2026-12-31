@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercury's Perihelion Precession — Newton vs Einstein</title>
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --text: #e4e6ed;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --orange: #fbbf24;
+      --red: #f87171;
+      --border: #2d3348;
+      --purple: #c4b5fd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 1.05rem; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.4rem 0 0.9rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.6rem 0 0.6rem;
+      color: var(--purple);
+    }
+    p { margin-bottom: 1rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td.num {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    }
+    .highlight { color: var(--green); font-weight: 600; }
+    .warning { color: var(--orange); }
+    .formula {
+      background: #12151f;
+      border-left: 3px solid var(--accent);
+      padding: 1rem 1.2rem;
+      margin: 1.1rem 0;
+      overflow-x: auto;
+      border-radius: 0 8px 8px 0;
+    }
+    .calc-steps { counter-reset: step; }
+    .step {
+      counter-increment: step;
+      position: relative;
+      padding-left: 2.3rem;
+      margin: 1.1rem 0;
+    }
+    .step::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      width: 1.55rem;
+      height: 1.55rem;
+      background: var(--accent);
+      color: #0f1117;
+      border-radius: 50%;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    ul { margin: 0.5rem 0 1rem 1.35rem; }
+    li { margin-bottom: 0.35rem; }
+    .note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      border-left: 3px solid var(--border);
+      padding-left: 0.9rem;
+      margin: 1rem 0;
+    }
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 640px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mercury’s Perihelion Precession</h1>
+  <p class="subtitle">Newtonian planetary perturbations · Einstein’s extra term · Comparison with observation</p>
+
+  <!-- ========== 1. THE PROBLEM ========== -->
+  <h2>1. The problem in one number</h2>
+  <p>
+    Mercury’s perihelion advances by roughly <strong>574 arcseconds per century</strong> relative to the fixed stars.
+    Newtonian gravity from the other planets accounts for most of this motion, but leaves a residual of about
+    <span class="warning">43″/century</span>. General relativity supplies precisely that missing piece.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Contribution</th><th>″ per century</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Observed advance (fixed stars)</td><td class="num">≈ 574</td></tr>
+      <tr><td>Newtonian planetary perturbations</td><td class="num">≈ 531–532</td></tr>
+      <tr><td>Residual (Newton unexplained)</td><td class="num warning">≈ 42.6 ± 0.9</td></tr>
+      <tr><td>General-relativistic prediction</td><td class="num highlight">42.98</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ========== 2. NEWTONIAN PLANETARY PRECESSION ========== -->
+  <h2>2. Newtonian precession from other planets</h2>
+
+  <p>
+    In pure two-body Newtonian gravity (Sun + Mercury) the orbit is a perfect, closed ellipse.
+    The other planets exert small extra forces that slowly change Mercury’s orbital elements.
+    The most important long-term effect is a steady advance of the argument of perihelion.
+  </p>
+
+  <h3>How the calculation is done</h3>
+  <p>
+    One treats the other planets as known, slowly varying external potentials and uses
+    <strong>classical perturbation theory</strong> (Lagrange planetary equations). The rate of
+    change of the longitude of perihelion \(\varpi\) is
+  </p>
+  <div class="formula">
+    \[
+    \frac{d\varpi}{dt} = \frac{\sqrt{1-e^2}}{nae}\frac{\partial R}{\partial e}
+    + \frac{\tan(i/2)}{na\sqrt{1-e^2}}\frac{\partial R}{\partial i}
+    \]
+  </div>
+  <p>
+    where \(R\) is the disturbing function (the extra potential due to the other planets),
+    \(n\) is Mercury’s mean motion, and \(a,e,i\) are its semi-major axis, eccentricity and inclination.
+  </p>
+  <p>
+    In practice the disturbing function is expanded in a Fourier series of the mean longitudes
+    of Mercury and the perturbing planet. After averaging over short-period terms one obtains
+    a secular (steady) contribution to \(\dot\varpi\).
+  </p>
+
+  <h3>Dominant contributors</h3>
+  <p>
+    Because the strength of the perturbation scales roughly as \(m'/a'^3\) (mass over distance cubed)
+    and also depends on orbital proximity, the ranking is:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Planet</th><th>Approximate contribution (″/cy)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Venus</td><td class="num">≈ 277.8</td></tr>
+      <tr><td>Jupiter</td><td class="num">≈ 153.6</td></tr>
+      <tr><td>Earth</td><td class="num">≈ 90.0</td></tr>
+      <tr><td>Saturn</td><td class="num">≈ 7.3</td></tr>
+      <tr><td>Mars + Uranus + Neptune + solar quadrupole</td><td class="num">≈ 2.7</td></tr>
+      <tr><td><strong>Total Newtonian</strong></td><td class="num highlight">≈ 531.5 – 532</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Numbers from Clemence (1947) and modern ephemerides. Venus dominates because it is both
+    relatively massive and the closest neighbour; Jupiter dominates among the outer planets
+    because of its large mass.
+  </p>
+
+  <h3>Simple order-of-magnitude estimate</h3>
+  <p>
+    A rough scaling argument already shows why the total is hundreds of arcseconds.
+    The characteristic precession rate induced by a planet of mass \(m'\) at distance \(a'\) is
+  </p>
+  <div class="formula">
+    \[
+    \dot\varpi \sim n\,\frac{m'}{M_\odot}\left(\frac{a}{a'}\right)^3
+    \]
+  </div>
+  <p>
+    For Jupiter: \(m_J/M_\odot\approx 1/1047\), \(a/a_J\approx 0.387/5.2\approx 0.074\), so
+    \((a/a_J)^3\approx 4\times10^{-4}\). Mercury’s mean motion \(n\approx 4.09^\circ\) per day.
+    Multiplying gives a few arcseconds per year — i.e. a few hundred arcseconds per century —
+    consistent with the detailed total of ~532″/cy.
+  </p>
+  <p>
+    After all Newtonian contributions are subtracted from the observed 574″, a clean residual of
+    approximately <span class="warning">43″ per century</span> remains.
+  </p>
+
+  <!-- ========== 3. SIMPLE DERIVATION OF THE GR TERM ========== -->
+  <h2>3. Simple derivation of Einstein’s extra term</h2>
+
+  <p>
+    The missing 43″ comes from the curvature of spacetime. Here is a pedagogical route that
+    stays close to the original calculation and needs only the Schwarzschild effective potential.
+  </p>
+
+  <h3>Step A — Schwarzschild effective potential</h3>
+  <p>
+    For a test particle in the Schwarzschild geometry the radial motion can be written exactly
+    like a classical particle moving in an effective potential:
+  </p>
+  <div class="formula">
+    \[
+    \left(\frac{dr}{d\tau}\right)^2 = E^2 - V_{\rm eff}^2(r),
+    \qquad
+    V_{\rm eff}^2(r) = \left(1-\frac{2GM}{c^2r}\right)\left(c^2 + \frac{h^2}{r^2}\right)
+    \]
+  </div>
+  <p>
+    where \(h = r^2 d\phi/d\tau\) is the specific angular momentum and \(E\) is a conserved energy-like quantity.
+    Expanding for weak fields and low velocities one finds the Newtonian terms plus a relativistic correction:
+  </p>
+  <div class="formula">
+    \[
+    V_{\rm eff}(r) \approx -\frac{GM}{r} + \frac{h^2}{2r^2} - \frac{GM\,h^2}{c^2 r^3} + \cdots
+    \]
+  </div>
+  <p>
+    The last term \(\propto -1/r^3\) is the crucial extra attraction that is stronger near perihelion.
+  </p>
+
+  <h3>Step B — Orbit equation</h3>
+  <p>
+    Changing the independent variable to the polar angle \(\phi\) and writing \(u=1/r\) converts the
+    radial equation into the classic orbit equation. With the relativistic correction it becomes
+  </p>
+  <div class="formula">
+    \[
+    \frac{d^2u}{d\phi^2} + u = \frac{GM}{h^2} + 3\frac{GM}{c^2}\,u^2
+    \]
+  </div>
+  <p>
+    The first term on the right is pure Newton; the second term is the GR correction.
+  </p>
+
+  <h3>Step C — Perturbative solution</h3>
+  <p>
+    Treat the GR term as a small perturbation. The unperturbed (Newtonian) solution is the
+    usual ellipse
+  </p>
+  <div class="formula">
+    \[
+    u_0 = \frac{GM}{h^2}(1 + e\cos\phi) = \frac{1}{p}(1 + e\cos\phi),
+    \qquad p = a(1-e^2)
+    \]
+  </div>
+  <p>
+    Insert \(u = u_0 + \delta u\) into the orbit equation, keep only first order in the small
+    parameter \(GM/(c^2p)\), and look for a particular solution of the form
+    \(\delta u \propto \phi\sin\phi\). One finds that the periapsis is advanced by
+  </p>
+  <div class="formula">
+    \[
+    \Delta\phi = 6\pi\frac{GM}{c^2 a(1-e^2)}
+    \quad\text{(radians per revolution)}.
+    \]
+  </div>
+
+  <h3>Step D — Numerical value for Mercury</h3>
+  <div class="calc-steps">
+    <div class="step">
+      \(a = 0.3871\,\mathrm{AU} = 5.791\times10^{10}\,\mathrm{m}\),
+      \(e = 0.2056\), so \(a(1-e^2) = 5.51\times10^{10}\,\mathrm{m}\).
+    </div>
+    <div class="step">
+      \(GM_\odot = 1.327\times10^{20}\,\mathrm{m}^3\mathrm{s}^{-2}\),
+      \(c = 2.998\times10^8\,\mathrm{m\,s}^{-1}\).
+    </div>
+    <div class="step">
+      \[
+      \frac{GM}{c^2 a(1-e^2)} \approx 2.66\times10^{-8}
+      \]
+      \[
+      \Delta\phi = 6\pi\times 2.66\times10^{-8} \approx 5.02\times10^{-7}\,\mathrm{rad}
+      \approx 0.1035''.
+      \]
+    </div>
+    <div class="step">
+      Mercury completes \(36525/87.969 \approx 415.2\) revolutions per century, therefore
+      \[
+      \Delta\omega_{\rm GR} = 0.1035''\times 415.2 = \mathbf{42.98''}/\mathrm{century}.
+      \]
+    </div>
+  </div>
+
+  <!-- ========== 4. CLOSING THE GAP ========== -->
+  <h2>4. Closing the gap</h2>
+  <div class="card">
+    <p style="margin-bottom:0.6rem;">
+      Newtonian planets supply ~532″.<br>
+      General relativity supplies an additional <strong class="highlight">42.98″</strong>.<br>
+      Sum ≈ 575″ — matching the observed 574″ within the uncertainties of the classic analyses.
+    </p>
+    <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+      Modern radar and spacecraft ranging have confirmed the residual to better than 0.1 %,
+      leaving essentially no room for alternative explanations at this level of precision.
+    </p>
+  </div>
+
+  <!-- ========== 5. WHY THE 1/r³ TERM PRODUCES PRECESSION ========== -->
+  <h2>5. Why the extra −1/r³ term advances the perihelion</h2>
+  <p>
+    In a pure \(1/r\) potential the radial and angular frequencies are exactly commensurate,
+    so the orbit closes. The additional attractive \(-GM h^2/(c^2 r^3)\) term is strongest
+    when the planet is nearest the Sun. Consequently the planet is pulled inward a little
+    more forcefully near perihelion than a Newtonian force would demand. The net result is
+    that the major axis slowly rotates in the same sense as the orbital motion — a forward
+    perihelion precession.
+  </p>
+  <p>
+    The same correction applied to the other planets yields much smaller advances
+    (Venus ≈ 8.6″/cy, Earth ≈ 3.8″/cy) because both the orbital speed and the depth of the
+    gravitational potential well are smaller.
+  </p>
+
+  <!-- ========== FOOTER ========== -->
+  <div class="footer">
+    Newtonian planetary contributions from classical perturbation theory (Clemence 1947 and modern ephemerides).
+    GR formula is the standard first-order result of the Schwarzschild geodesic equation.
+    All numerical constants are current IAU / JPL values.
+  </div>
+
+</body>
+</html>

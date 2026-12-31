@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercury’s perihelion: Newton, Einstein, observation</title>
+<meta name="claude:search" content="A one-page explainer on the precession of Mercury’s perihelion. It compares the Newtonian planetary calculation and the general relativity correction with the measured value, with both derivations in equations.">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--ink:#14213d;--mute:#56627a;--line:#c5cee0;--n:#2f5fa7;--g:#a8620a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101728;--ink:#e6ebf5;--mute:#a3aec4;--line:#34405c;--n:#80abef;--g:#f0ae52;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101728;--ink:#e6ebf5;--mute:#a3aec4;--line:#34405c;--n:#80abef;--g:#f0ae52;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 "STIX Two Text",Georgia,serif}
+main{max-width:44rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:1.9rem;line-height:1.2}h2{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;font-size:1.35rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:.35rem .2rem;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.n{color:var(--n)}.g{color:var(--g)}small{color:var(--mute)}
+mjx-container[display=true]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head><body><main>
+<h1>Mercury’s perihelion: Newton, Einstein, observation</h1>
+<p>Arcseconds per century, relative to a non-rotating frame.</p>
+<table>
+<tr><th>Contribution</th><th>″/century</th></tr>
+<tr class="n"><td>Newtonian: pull of the other planets</td><td>532.30</td></tr>
+<tr class="g"><td>Einstein: Schwarzschild term</td><td>42.98</td></tr>
+<tr><td>Sun’s oblateness, \(J_2\)</td><td>0.03</td></tr>
+<tr><td>Lense–Thirring (Sun’s spin)</td><td>−0.002</td></tr>
+<tr><th>Predicted total</th><th>575.31</th></tr>
+<tr><th>Measured (MESSENGER-era fit)</th><th>575.31</th></tr>
+</table>
+<p><small>Values from Park et al., <i>Astron. J.</i> 153, 121 (2017). The components are model values fitted to the tracking data. Seen from Earth’s moving equinox, the total is about 5600″, of which about 5025″ is precession of the coordinate frame.</small></p>
+
+<h2>One formula for both</h2>
+<p>Add a small radial force per unit mass \(f(r)\) (outward positive) to a near-circular orbit. The angular and radial frequencies are</p>
+\[\Omega^2=\frac{GM}{r^3}-\frac{f}{r},\qquad \kappa^2=\frac{1}{r^3}\frac{d}{dr}\big(r^4\Omega^2\big)=\frac{GM}{r^3}-\frac{3f}{r}-f'.\]
+<p>The perihelion advances at the difference between them:</p>
+\[\boxed{\dot\varpi=\Omega-\kappa\simeq\frac{1}{2nr^2}\frac{d}{dr}\big(r^2f\big)},\qquad n^2=\frac{GM}{r^3}.\]
+<p>A pure inverse-square force has \(r^2f\) constant, so the ellipse stays fixed.</p>
+
+<h2 class="g">Einstein: the short route</h2>
+<p>A Schwarzschild geodesic with angular momentum per unit mass \(h\) obeys</p>
+\[\tfrac12\dot r^2-\frac{GM}{r}+\frac{h^2}{2r^2}-\frac{GMh^2}{c^2r^3}=\text{const}.\]
+<p>Only the last term is new. It acts as an extra inward force \(f=-3GMh^2/(c^2r^4)\). Put this into the boxed formula, with \(h=nr^2\):</p>
+\[\dot\varpi=\frac{3GMn}{c^2r}\quad\Rightarrow\quad\Delta\varpi_{\text{orbit}}=\frac{6\pi GM}{c^2r}.\]
+<p>For an eccentric orbit, use \(u=1/r\): \(u''+u=GM/h^2+3GMu^2/c^2\). Substituting \(u_0=(1+e\cos\phi)/p\), with \(p=a(1-e^2)\), on the right gives a resonant term \((6GMe/c^2p^2)\cos\phi\). It shifts the perihelion each orbit by</p>
+\[\boxed{\Delta\varpi=\frac{6\pi GM}{c^2a(1-e^2)}}\]
+<p>With \(GM=1.32712\times10^{20}\,\mathrm{m^3s^{-2}}\), \(a=5.7909\times10^{10}\) m, \(e=0.20563\):</p>
+\[\Delta\varpi=5.019\times10^{-7}\ \text{rad per orbit}\]
+\[\times\,415.2\ \text{orbits per century}\times206265=42.98''.\]
+
+<h2 class="n">Newton: planets as rings</h2>
+<p>Over centuries, each planet acts like its mass \(m_p\) spread around its orbit (Gauss). Start with a circular ring of radius \(R>r\) in Mercury’s plane. Expanding its potential in Legendre polynomials gives an outward force from</p>
+\[U(r)=\frac{Gm_p}{R}\sum_{k\ge0}\big[P_{2k}(0)\big]^2\Big(\frac rR\Big)^{2k},\qquad f=\frac{dU}{dr}.\]
+<p>The boxed formula then gives, with \(\alpha=r/R\),</p>
+\[\dot\varpi=n\,\frac{m_p}{M}\Big(\tfrac34\alpha^3+\tfrac{45}{32}\alpha^5+\tfrac{525}{256}\alpha^7+\dots\Big).\]
+<p>Summed to all orders, this is the Laplace–Lagrange result</p>
+\[\dot\varpi=\frac n4\sum_p\frac{m_p}{M}\,\alpha_p^2\,b^{(1)}_{3/2}(\alpha_p),\]
+\[b^{(1)}_{3/2}(\alpha)=\frac1\pi\int_0^{2\pi}\frac{\cos\psi\,d\psi}{(1-2\alpha\cos\psi+\alpha^2)^{3/2}}.\]
+<p>All the planets considered here lie outside Mercury.</p>
+
+<h3>Planet by planet</h3>
+<table>
+<tr><th>Planet</th><th>Circular, coplanar</th><th>Eccentric, tilted</th></tr>
+<tr><td>Venus</td><td>286.3</td><td>275.9</td></tr>
+<tr><td>Jupiter</td><td>160.4</td><td>152.9</td></tr>
+<tr><td>Earth + Moon</td><td>96.6</td><td>90.1</td></tr>
+<tr><td>Saturn</td><td>7.7</td><td>7.3</td></tr>
+<tr><td>Mars</td><td>2.4</td><td>2.5</td></tr>
+<tr><td>Uranus + Neptune</td><td>0.2</td><td>0.2</td></tr>
+<tr><th>Total</th><th>553.6</th><th>528.8</th></tr>
+</table>
+<p>The last column averages numerically over both true elliptical, inclined orbits (J2000 elements) and uses Lagrange’s equation</p>
+\[\dot\varpi=\frac{\sqrt{1-e^2}}{na^2e}\frac{\partial\langle\mathcal R\rangle}{\partial e}+\frac{\tan(i/2)}{na^2\sqrt{1-e^2}}\frac{\partial\langle\mathcal R\rangle}{\partial i},\]
+\[\langle\mathcal R\rangle=Gm_p\Big\langle\frac{1}{|\mathbf r-\mathbf r_p|}\Big\rangle.\]
+<p>The simple rings come within 4% of 532.3″. Including shape and tilt brings the gap under 1%. The rest is expected from effects this first-order, fixed-orbit average leaves out.</p>
+<p>The anomaly is the measured value minus the Newtonian one: about 43″, which relativity supplies with no adjustable parameter.</p>
+</main></body></html>

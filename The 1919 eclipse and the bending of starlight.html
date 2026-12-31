@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The 1919 eclipse and the bending of starlight</title>
+<meta name="claude:search" content="An explainer on the 1919 solar eclipse test of Einstein’s general relativity. It has a diagram of starlight bending past the Sun, a step by step calculation of the deflection angle, and a chart comparing the Eddington and Dyson results with the Einstein and Newtonian predictions.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef0f3;--ink:#161c2b;--mut:#566079;--line:#c3c9d6;--gr:#a86200;--nw:#2563a8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--ink:#e6e9f2;--mut:#9ba5bf;--line:#2c3650;--gr:#ffc55c;--nw:#77b5f5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--ink:#e6e9f2;--mut:#9ba5bf;--line:#2c3650;--gr:#ffc55c;--nw:#77b5f5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,serif}
+main{max-width:44rem;margin:auto;padding:1.5rem 1.1rem 3rem}
+h1{font-size:2rem;line-height:1.15;font-weight:400}
+h2{font-size:1.3rem;font-weight:400;margin-top:2.2rem;border-top:1px solid var(--line);padding-top:1rem}
+svg{width:100%;height:auto;display:block;font:14px Georgia,serif;fill:var(--ink)}
+.eq{overflow-x:auto;white-space:nowrap;text-align:center;font-style:italic;padding:.5rem 0;margin:.4rem 0}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border-bottom:1px solid var(--line);padding:.4rem .3rem;text-align:left}
+small,figcaption{color:var(--mut)}
+.lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+</style>
+</head>
+<body><main>
+<h1>Weighing starlight: the eclipse of 29 May 1919</h1>
+<p>General relativity says a star seen at the Sun’s edge should appear shifted outward by 1.75 arcseconds. Only a total eclipse made such stars visible for the test.</p>
+
+<figure style="margin:0">
+<svg viewBox="0 -10 360 260" role="img" aria-label="Starlight bends as it passes the Sun, so the star appears farther from the Sun than it is">
+<circle cx="180" cy="145" r="34" fill="var(--gr)" opacity=".25"/><circle cx="180" cy="145" r="24" fill="var(--gr)"/>
+<path d="M20 95 Q180 80 340 172" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<path d="M340 172 L20 -12" transform="translate(0 0)" fill="none" stroke="var(--gr)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M20 95 L340 172" stroke="var(--mut)" stroke-dasharray="2 4" opacity=".6"/>
+<circle cx="20" cy="95" r="5"/><circle cx="45" cy="2" r="5" fill="none" stroke="var(--gr)" stroke-width="2"/>
+<circle cx="340" cy="172" r="7" fill="var(--nw)"/>
+<text x="8" y="118">True position</text><text x="58" y="14">Apparent position</text>
+<text x="180" y="190" text-anchor="middle">Sun (Moon covers its disc)</text>
+<text x="350" y="200" text-anchor="end">Earth</text>
+<text x="180" y="82" text-anchor="middle">bent light path</text>
+</svg>
+<figcaption>Not to scale: the real angle is about 1/1000 of the Sun’s apparent diameter. The dashed gold line is the direction an observer traces the light back along.</figcaption>
+</figure>
+
+<h2>The calculation</h2>
+<p>For a light ray in the Schwarzschild geometry, write u = 1/r and let φ be the orbital angle. The null geodesic obeys</p>
+<div class="eq">d²u/dφ² + u = 3mu², &nbsp; m = GM/c²</div>
+<p>With no mass, the path is a straight line passing at distance R:</p>
+<div class="eq">u₀ = sin φ / R</div>
+<p>Since m ≪ R, set u = u₀ + u₁ and keep first order:</p>
+<div class="eq">u₁″ + u₁ = (3m/R²) sin²φ</div>
+<div class="eq">u₁ = (m/R²)(1 + cos²φ)</div>
+<p>Far from the Sun u → 0. Near φ = 0, sin φ ≈ φ and cos φ ≈ 1:</p>
+<div class="eq">0 = φ/R + 2m/R² &nbsp;⇒&nbsp; φ = −2m/R</div>
+<p>The other asymptote bends by the same amount, so the total deflection is</p>
+<div class="eq" style="font-size:1.25rem;color:var(--gr)">δ = 4GM / c²R</div>
+
+<h2>Putting in the numbers</h2>
+<div class="wide"><table>
+<tr><td>GM of the Sun</td><td>1.3271 × 10²⁰ m³/s²</td></tr>
+<tr><td>c</td><td>2.9979 × 10⁸ m/s</td></tr>
+<tr><td>R (solar radius)</td><td>6.957 × 10⁸ m</td></tr>
+<tr><td>m = GM/c²</td><td>1,477 m</td></tr>
+<tr><td>δ = 4m/R</td><td>8.49 × 10⁻⁶ rad</td></tr>
+<tr><td>× 206,265</td><td><strong>1.75″</strong></td></tr>
+</table></div>
+<p>A Newtonian “falling corpuscle” calculation gives half of this, 2GM/c²R = 0.87″. Einstein’s own 1911 value, from the equivalence principle alone, was about the same. The full 1915 theory adds an equal contribution from the curvature of space.</p>
+<p>A ray passing at distance b is bent by 1.75″ × R/b. At two solar radii the shift is 0.87″.</p>
+
+<h2>What was observed</h2>
+<p>Teams photographed the Hyades star field behind the eclipsed Sun, on Príncipe (Eddington and Cottingham) and at Sobral, Brazil (Crommelin and Davidson). The plates were compared with night-time plates of the same stars.</p>
+<svg viewBox="0 0 360 190" role="img" aria-label="Measured deflections with error bars against predictions of 0.87 and 1.75 arcseconds">
+<!-- x = 30 + 130 * arcsec -->
+<path d="M143.8 15V150" stroke="var(--nw)" stroke-width="2" stroke-dasharray="4 4"/><path d="M257.5 15V150" stroke="var(--gr)" stroke-width="2"/>
+<g stroke="var(--ink)" stroke-width="2"><path d="M271.8 45H303M200 85H278"/></g>
+<circle cx="287.4" cy="45" r="5"/><circle cx="239.3" cy="85" r="5"/><circle cx="150.9" cy="125" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<text class="lbl" x="8" y="36">Sobral, 4-inch lens: 1.98″</text><text class="lbl" x="8" y="76">Príncipe: 1.61″</text><text class="lbl" x="8" y="116">Sobral astrographic: 0.93″</text>
+<path d="M30 150H350" stroke="var(--line)"/>
+<g text-anchor="middle"><text x="30" y="167">0″</text><text x="143" y="184" fill="var(--nw)">Newton 0.87″</text><text x="258" y="184" fill="var(--gr)">Einstein 1.75″</text><text x="290" y="167">2″</text></g>
+</svg>
+<div class="wide"><table>
+<tr><th>Instrument</th><th>δ at limb</th><th>Observed ÷ 1.75″</th></tr>
+<tr><td>Sobral 4-inch</td><td>1.98 ± 0.12″</td><td>1.13</td></tr>
+<tr><td>Príncipe</td><td>1.61 ± 0.30″</td><td>0.92</td></tr>
+<tr><td>Sobral astrographic</td><td>0.93″</td><td>0.53</td></tr>
+</table></div>
+<p><small>Uncertainties are the 1920 paper’s “probable errors”; multiply by 1.48 for a standard deviation.</small></p>
+<p>The 4-inch result is about 1.3 standard deviations from Einstein and 6 from Newton. Príncipe, hampered by cloud, agrees with Einstein but excludes Newton only weakly (about 1.7).</p>
+
+<h2>How secure was the confirmation?</h2>
+<p>The astrographic plates favoured the smaller value, but their focus had changed, apparently from the Sun heating the telescope mirror, and they were given little weight. That choice has since been debated. A 1979 re-measurement of the Sobral plates gave 1.55 ± 0.34″ for the astrographic set, supporting the original conclusion.</p>
+<p>The results were announced in London on 6 November 1919 and made Einstein world famous. The 1922 eclipse gave values near 1.75″ with better precision, and modern radio interferometry agrees with general relativity to about 0.01%.</p>
+<p><small>Source of the 1919 values: Dyson, Eddington and Davidson, Phil. Trans. Royal Society A 220 (1920).</small></p>
+</main></body></html>

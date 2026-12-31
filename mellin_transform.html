@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mellin Transform: Definition, Properties, Ramanujan’s Master Theorem & Applications</title>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --bg: #0f1419;
+    --surface: #1a2332;
+    --surface2: #243044;
+    --border: #2d3a4f;
+    --text: #e7ecf3;
+    --muted: #9aa8bc;
+    --accent: #5b9fd4;
+    --accent2: #7dd3a8;
+    --warn: #e8b86d;
+    --code-bg: #121820;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding: 0 1rem 4rem;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+  header {
+    padding: 2.5rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    background: linear-gradient(135deg, #7eb8e8, #7dd3a8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { color: var(--muted); font-size: 1.05rem; }
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.4rem;
+    margin-bottom: 2.2rem;
+  }
+  nav.toc h2 { font-size: 0.95rem; color: var(--accent); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  nav.toc ol { padding-left: 1.3rem; }
+  nav.toc li { margin: 0.25rem 0; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  h2 {
+    font-size: 1.35rem;
+    margin: 2.4rem 0 0.9rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.12rem;
+    margin: 1.6rem 0 0.6rem;
+    color: var(--accent2);
+  }
+  p { margin: 0.7rem 0; }
+  ul, ol { margin: 0.6rem 0 0.9rem 1.4rem; }
+  li { margin: 0.3rem 0; }
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .note {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1.1rem;
+    margin: 1.1rem 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+  }
+  .warn {
+    border-left-color: var(--warn);
+  }
+  .example {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin: 1.2rem 0;
+  }
+  .example h4 {
+    color: var(--warn);
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--surface2); color: var(--accent); }
+  td { background: var(--surface); }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    background: var(--code-bg);
+    padding: 0.12rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.45rem; }
+    .formula { font-size: 0.92rem; padding: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>The Mellin Transform</h1>
+  <p class="subtitle">Definition · Properties · Inversion · Ramanujan’s Master Theorem · Rescaling &amp; PDEs on Angular Domains</p>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#def">Definition</a></li>
+    <li><a href="#inversion">Inversion formula</a></li>
+    <li><a href="#props">Fundamental properties</a></li>
+    <li><a href="#examples">Classic examples</a></li>
+    <li><a href="#rmt">Ramanujan’s Master Theorem</a></li>
+    <li><a href="#rescale">Value of the rescaling property</a></li>
+    <li><a href="#pde">Angular / wedge domains for PDEs</a></li>
+    <li><a href="#summary">Summary</a></li>
+  </ol>
+</nav>
+
+<!-- ========== 1. DEFINITION ========== -->
+<h2 id="def">1. Definition</h2>
+
+<p>The <strong>Mellin transform</strong> of a locally integrable function $f:(0,\infty)\to\mathbb{C}$ is the complex-valued function</p>
+
+<div class="formula">
+$$
+\mathcal{M}\{f\}(s) \;=\; F(s) \;=\; \int_0^\infty x^{s-1}\,f(x)\,dx,
+$$
+</div>
+
+<p>defined for those complex numbers $s=\sigma+it$ for which the integral converges (absolutely or in the principal-value sense). The set of such $s$ is typically a vertical strip</p>
+
+<div class="formula">
+$$
+\alpha &lt; \operatorname{Re}s &lt; \beta
+$$
+</div>
+
+<p>called the <em>fundamental strip</em> (or strip of analyticity). The left abscissa $\alpha$ is controlled by the behaviour of $f$ near $0$; the right abscissa $\beta$ is controlled by the behaviour of $f$ at infinity.</p>
+
+<div class="note">
+The measure $dx/x$ is the Haar measure on the multiplicative group $\mathbb{R}^+$. Consequently the Mellin transform is the natural Fourier analysis tool for problems that are invariant under dilations $x\mapsto ax$.
+</div>
+
+<p>It is related to the two-sided Laplace transform by the substitution $x=e^{-u}$:</p>
+
+<div class="formula">
+$$
+F(s)=\int_{-\infty}^\infty e^{-su}\,f(e^{-u})\,du.
+$$
+</div>
+
+<!-- ========== 2. INVERSION ========== -->
+<h2 id="inversion">2. Inversion formula</h2>
+
+<p>Under mild growth conditions (e.g., $F$ is of moderate growth in a strip containing the line $\operatorname{Re}s=c$), the original function is recovered by a vertical Bromwich integral:</p>
+
+<div class="formula">
+$$
+f(x)=\frac{1}{2\pi i}\int_{c-i\infty}^{c+i\infty}x^{-s}F(s)\,ds,
+$$
+</div>
+
+<p>where $c$ lies inside the fundamental strip. This is the <strong>Mellin inversion theorem</strong>.</p>
+
+<p>In practice the contour is often closed to the left or to the right and evaluated by residues, yielding asymptotic expansions or exact series representations.</p>
+
+<!-- ========== 3. PROPERTIES ========== -->
+<h2 id="props">3. Fundamental properties</h2>
+
+<table>
+  <thead>
+    <tr><th>Property</th><th>Statement</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linearity</td>
+      <td>$\mathcal{M}\{af+bg\}=aF+bG$</td>
+    </tr>
+    <tr>
+      <td><strong>Scaling</strong></td>
+      <td>$\mathcal{M}\{f(ax)\}(s)=a^{-s}F(s)\quad(a&gt;0)$</td>
+    </tr>
+    <tr>
+      <td>Power multiplication</td>
+      <td>$\mathcal{M}\{x^a f(x)\}(s)=F(s+a)$</td>
+    </tr>
+    <tr>
+      <td>Power substitution</td>
+      <td>$\mathcal{M}\{f(x^a)\}(s)=\frac1{|a|}F(s/a)$</td>
+    </tr>
+    <tr>
+      <td>Reciprocal</td>
+      <td>$\mathcal{M}\{f(1/x)\}(s)=F(-s)$</td>
+    </tr>
+    <tr>
+      <td>Logarithmic differentiation</td>
+      <td>$\mathcal{M}\{(\ln x)^n f(x)\}(s)=F^{(n)}(s)$</td>
+    </tr>
+    <tr>
+      <td>Differentiation</td>
+      <td>$\mathcal{M}\{f'(x)\}(s)=-(s-1)F(s-1)$ <br><small>(boundary terms vanish)</small></td>
+    </tr>
+    <tr>
+      <td>Multiplicative convolution</td>
+      <td>$\mathcal{M}\{(f*g)(x)\}=F(s)G(s)$ <br>where $(f*g)(x)=\int_0^\infty f(t)g(x/t)\frac{dt}{t}$</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+The scaling property is the most distinctive feature of the Mellin transform: a pure dilation of the argument becomes multiplication by a monomial in the transform domain. This is the reason the transform is the tool of choice for scale-invariant problems.
+</div>
+
+<!-- ========== 4. EXAMPLES ========== -->
+<h2 id="examples">4. Classic examples</h2>
+
+<div class="example">
+  <h4>Example 1 – Exponential</h4>
+  <p>For $\operatorname{Re}a&gt;0$ and $\operatorname{Re}s&gt;0$,</p>
+  <div class="formula">$$\mathcal{M}\{e^{-ax}\}(s)=\frac{\Gamma(s)}{a^s}.$$</div>
+  <p>In particular $\mathcal{M}\{e^{-x}\}=\Gamma(s)$.</p>
+</div>
+
+<div class="example">
+  <h4>Example 2 – Power-law cutoff</h4>
+  <p>For $0&lt;\operatorname{Re}s&lt;1$,</p>
+  <div class="formula">$$\mathcal{M}\{(1+x)^{-1}\}(s)=\frac{\pi}{\sin\pi s}=\Gamma(s)\Gamma(1-s).$$</div>
+</div>
+
+<div class="example">
+  <h4>Example 3 – Gaussian</h4>
+  <div class="formula">$$\mathcal{M}\{e^{-x^2}\}(s)=\frac12\Gamma(s/2),\qquad\operatorname{Re}s&gt;0.$$</div>
+</div>
+
+<div class="example">
+  <h4>Example 4 – Bessel function</h4>
+  <p>For $-\operatorname{Re}\nu&lt;\operatorname{Re}s&lt;3/2$,</p>
+  <div class="formula">
+  $$\int_0^\infty x^{s-1}J_\nu(x)\,dx=2^{s-1}\frac{\Gamma\bigl(\tfrac{s+\nu}2\bigr)}{\Gamma\bigl(\tfrac{\nu-s}2+1\bigr)}.$$
+  </div>
+</div>
+
+<!-- ========== 5. RAMANUJAN ========== -->
+<h2 id="rmt">5. Ramanujan’s Master Theorem</h2>
+
+<p>Ramanujan observed a strikingly simple relation between the Taylor coefficients of a function and its Mellin transform.</p>
+
+<p><strong>Statement.</strong> Suppose a function admits an expansion of the form</p>
+
+<div class="formula">
+$$
+f(x)=\sum_{k=0}^\infty\frac{\varphi(k)}{k!}(-x)^k
+$$
+</div>
+
+<p>where $\varphi$ is analytic (or at least admits an analytic continuation) in a half-plane. Then, formally,</p>
+
+<div class="formula">
+$$
+\int_0^\infty x^{s-1}f(x)\,dx=\Gamma(s)\,\varphi(-s).
+$$
+</div>
+
+<p>An equivalent formulation (the original one written by Ramanujan) is</p>
+
+<div class="formula">
+$$
+\int_0^\infty x^{s-1}\bigl(\lambda(0)-x\lambda(1)+x^2\lambda(2)-\cdots\bigr)\,dx=\frac{\pi}{\sin\pi s}\,\lambda(-s).
+$$
+</div>
+
+<p>The two versions are related by $\lambda(n)=\varphi(n)/\Gamma(n+1)$ and the reflection formula for the gamma function.</p>
+
+<div class="note warn">
+The identity is understood in the sense of analytic continuation. Hardy later supplied rigorous conditions under which the formal statement becomes a theorem (essentially moderate growth of $\varphi$ and absolute convergence of the integral in a strip).
+</div>
+
+<h3>Why it is useful</h3>
+<ul>
+  <li>It converts the evaluation of a definite integral into the evaluation (or analytic continuation) of a coefficient function $\varphi$ at a negative argument.</li>
+  <li>Many classical special-function integrals become almost immediate once their power series are known.</li>
+  <li>It supplies a systematic way to produce Mellin transforms of hypergeometric-type series without performing the integration term by term.</li>
+</ul>
+
+<div class="example">
+  <h4>Illustration – Binomial series</h4>
+  <p>The expansion
+  $$(1+x)^{-a}=\sum_{k=0}^\infty\frac{\Gamma(k+a)}{\Gamma(a)}\frac{(-x)^k}{k!}$$
+  has $\varphi(k)=\Gamma(k+a)/\Gamma(a)$. Ramanujan’s theorem instantly yields
+  $$\int_0^\infty\frac{x^{s-1}}{(1+x)^a}\,dx=\frac{\Gamma(s)\Gamma(a-s)}{\Gamma(a)},\qquad 0&lt;\operatorname{Re}s&lt;\operatorname{Re}a,$$
+  which is the classical beta-function integral in disguise.</p>
+</div>
+
+<div class="example">
+  <h4>Illustration – Exponential again</h4>
+  <p>$e^{-ax}=\sum a^k(-x)^k/k!$, so $\varphi(k)=a^k$. The master theorem recovers $\Gamma(s)/a^s$ at once.</p>
+</div>
+
+<!-- ========== 6. RESCALING ========== -->
+<h2 id="rescale">6. Value of the rescaling property</h2>
+
+<p>The identity</p>
+
+<div class="formula">
+$$
+\mathcal{M}\{f(ax)\}(s)=a^{-s}F(s)
+$$
+</div>
+
+<p>has several profound consequences:</p>
+
+<ol>
+  <li><strong>Scale invariance of the magnitude on the critical line.</strong>
+  When $s=it$ is purely imaginary,
+  $$|\mathcal{M}\{f(ax)\}(it)|=|F(it)|.$$
+  Consequently the Mellin transform (on the imaginary axis) is a natural feature extractor for scale-invariant pattern recognition, computer vision, and the analysis of algorithms whose cost depends on the size of the input in a multiplicative way.</li>
+
+  <li><strong>Conversion of Euler-type differential operators into multiplication.</strong>
+  The operator $x\frac{d}{dx}$ becomes multiplication by $-s$ (or $s$) after a Mellin transform. Higher-order Euler operators
+  $$\vartheta(\vartheta-1)\cdots(\vartheta-n+1),\qquad\vartheta=x\frac{d}{dx},$$
+  become polynomials in $s$. This turns many linear ODEs with coefficients that are rational functions of $x$ into algebraic equations.</li>
+
+  <li><strong>Homogeneous kernels and multiplicative convolution.</strong>
+  Integral operators of the form
+  $$(Kf)(x)=\int_0^\infty k(x/y)f(y)\frac{dy}{y}$$
+  are diagonalised by the Mellin transform: they become multiplication by the Mellin transform of the kernel. Such operators appear constantly in potential theory, fractional calculus, and asymptotic analysis.</li>
+
+  <li><strong>Asymptotics via residues.</strong>
+  Because a dilation merely multiplies $F(s)$ by $a^{-s}$, the singularity structure of $F$ is independent of scaling. Closing the inversion contour therefore yields asymptotic expansions that are uniform with respect to dilations—an essential feature in Tauberian theorems and singularity analysis of generating functions.</li>
+</ol>
+
+<!-- ========== 7. PDE / ANGULAR DOMAINS ========== -->
+<h2 id="pde">7. Very angular (wedge-shaped) domains for PDEs</h2>
+
+<p>Many classical boundary-value problems are posed in <em>sectors</em> or <em>wedges</em></p>
+
+<div class="formula">
+$$
+\Omega=\bigl\{(r,\theta):r&gt;0,\;\alpha&lt;\theta&lt;\beta\bigr\}
+$$
+</div>
+
+<p>in polar coordinates. Typical examples are:</p>
+<ul>
+  <li>the Dirichlet problem for Laplace’s equation in a wedge,</li>
+  <li>the heat or wave equation in a sector,</li>
+  <li>diffraction by a wedge (Sommerfeld problem),</li>
+  <li>flow around a corner in fluid dynamics.</li>
+</ul>
+
+<p>In polar coordinates the Laplacian contains the radial Euler operator</p>
+
+<div class="formula">
+$$
+\Delta=\frac{\partial^2}{\partial r^2}+\frac1r\frac{\partial}{\partial r}+\frac1{r^2}\frac{\partial^2}{\partial\theta^2}
+=\frac1{r^2}\Bigl(\bigl(r\partial_r\bigr)^2+\partial_\theta^2\Bigr).
+$$
+</div>
+
+<p>A Mellin transform in the radial variable $r$</p>
+
+<div class="formula">
+$$
+U(s,\theta)=\int_0^\infty r^{s-1}u(r,\theta)\,dr
+$$
+</div>
+
+<p>converts the Euler operator $r\partial_r$ into multiplication by $-s$ (or $s$, according to convention). Consequently Laplace’s equation becomes the ordinary differential equation</p>
+
+<div class="formula">
+$$
+\frac{d^2U}{d\theta^2}+s^2U=0
+$$
+</div>
+
+<p>(or a similar constant-coefficient equation for the heat/wave operators after an additional transform in time). The general solution is elementary:</p>
+
+<div class="formula">
+$$
+U(s,\theta)=A(s)\cos(s\theta)+B(s)\sin(s\theta).
+$$
+</div>
+
+<p>Boundary conditions on the rays $\theta=\alpha$ and $\theta=\beta$ become algebraic conditions that determine the coefficient functions $A(s)$ and $B(s)$. The original solution is recovered by the inverse Mellin transform (usually evaluated by residues).</p>
+
+<div class="note">
+<strong>Why “very angular” domains?</strong>
+When the opening angle of the wedge is arbitrary (or even changes with time), separation of variables in Cartesian coordinates fails, and Fourier or Laplace transforms in one Cartesian variable produce awkward mixed boundary conditions. The Mellin transform respects the natural scaling symmetry of the wedge and reduces the problem to a one-dimensional spectral problem on a finite interval in the angular variable. The same idea extends to circular-arc polygons and to certain fractional PDEs on cones.
+</div>
+
+<p>Modern developments (Fokas-type unified transforms, Fourier–Mellin transforms on polycircular domains) generalise the classical Mellin approach to domains whose boundaries consist of circular arcs, still exploiting the underlying multiplicative structure.</p>
+
+<!-- ========== 8. SUMMARY ========== -->
+<h2 id="summary">8. Summary</h2>
+
+<ul>
+  <li>The Mellin transform is the Fourier analysis of the multiplicative group $\mathbb{R}^+$.</li>
+  <li>Its fundamental strip encodes the decay of $f$ at $0$ and at $\infty$.</li>
+  <li>Inversion is a vertical contour integral; residues give series or asymptotics.</li>
+  <li>Ramanujan’s Master Theorem turns power-series coefficients into Mellin transforms via the gamma function, providing a powerful evaluation technique for definite integrals.</li>
+  <li>The scaling property makes the transform indispensable for scale-invariant problems, Euler differential operators, and multiplicative integral equations.</li>
+  <li>On wedge-shaped (angular) domains the Mellin transform in the radial variable converts the Laplacian into a constant-coefficient angular ODE, yielding elegant closed-form solutions for classical boundary-value problems that are otherwise intractable by Cartesian methods.</li>
+</ul>
+
+<div class="footer">
+  <p>References for further reading: Titchmarsh <em>Introduction to the Theory of Fourier Integrals</em>; Paris &amp; Kaminski <em>Asymptotics and Mellin–Barnes Integrals</em>; the original statements of Ramanujan (Quarterly Reports) and Hardy’s rigorous treatment; modern expositions of Mellin methods for PDEs in polar/sectorial geometries.</p>
+</div>
+
+</div>
+</body>
+</html>

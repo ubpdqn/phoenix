@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spin, Precession, Nutation of a Spinning Top &amp; Poinsot’s Ellipsoid</title>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --text: #e7ecf3;
+    --muted: #9aa8bc;
+    --accent: #5b9fd4;
+    --accent2: #e8a838;
+    --green: #3dba7a;
+    --red: #e06c75;
+    --border: #2a3548;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  header {
+    background: linear-gradient(135deg, #15202b 0%, #1e3a5f 100%);
+    padding: 2.5rem 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  h3 {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.1rem;
+    color: var(--accent2);
+  }
+  p { margin: 0.75rem 0; }
+  ul, ol { padding-left: 1.35rem; }
+  li { margin: 0.4rem 0; }
+  .eq {
+    overflow-x: auto;
+    padding: 0.75rem 0;
+    text-align: center;
+  }
+  .note {
+    background: rgba(91, 159, 212, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+  }
+  .diagram {
+    display: flex;
+    justify-content: center;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+  svg {
+    max-width: 100%;
+    height: auto;
+    background: #0d1218;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .caption {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+  }
+  th { background: rgba(91, 159, 212, 0.12); color: var(--accent); }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.45rem; }
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  code {
+    background: rgba(255,255,255,0.06);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spin, Precession &amp; Nutation of a Spinning Top</h1>
+  <p>Rigid-body dynamics of the heavy symmetric top, together with Poinsot’s geometric construction of free rigid-body rotation via the inertia ellipsoid.</p>
+</header>
+
+<main>
+
+<!-- ===================== 1. INTRODUCTION ===================== -->
+<section>
+  <h2>1. The Heavy Symmetric Top</h2>
+  <p>
+    A classic spinning top is modelled as a rigid body that is axially symmetric about a principal axis (the “spin axis”),
+    pivoted at a fixed point $O$ that does not coincide with the centre of mass $G$. Gravity supplies a torque
+    $\boldsymbol{\tau}=M\mathbf{r}_G\times\mathbf{g}$ about $O$. The motion is most conveniently described with
+    <strong>Euler angles</strong> $(\phi,\theta,\psi)$:
+  </p>
+  <ul>
+    <li>$\phi$ — precession angle (rotation of the line of nodes about the vertical),</li>
+    <li>$\theta$ — nutation (tilt) angle between the symmetry axis and the vertical,</li>
+    <li>$\psi$ — spin angle (rotation of the body about its own symmetry axis).</li>
+  </ul>
+
+  <div class="diagram">
+    <svg viewBox="0 0 520 380" width="520" height="380" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vertical axis -->
+      <line x1="260" y1="40" x2="260" y2="340" stroke="#5b9fd4" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="270" y="55" fill="#5b9fd4" font-size="14">Z (vertical)</text>
+      <!-- Fixed point O -->
+      <circle cx="260" cy="300" r="6" fill="#e8a838"/>
+      <text x="272" y="308" fill="#e8a838" font-size="14">O</text>
+      <!-- Top symmetry axis (tilted) -->
+      <line x1="260" y1="300" x2="360" y2="80" stroke="#3dba7a" stroke-width="3"/>
+      <text x="370" y="85" fill="#3dba7a" font-size="14">symmetry axis (ê₃)</text>
+      <!-- CM -->
+      <circle cx="320" cy="170" r="5" fill="#e06c75"/>
+      <text x="330" y="175" fill="#e06c75" font-size="13">G</text>
+      <!-- Gravity arrow -->
+      <line x1="320" y1="170" x2="320" y2="230" stroke="#e06c75" stroke-width="2" marker-end="url(#arrowRed)"/>
+      <text x="328" y="210" fill="#e06c75" font-size="12">Mg</text>
+      <!-- Top body (stylised cone) -->
+      <path d="M260 300 L340 140 L300 140 Z" fill="rgba(61,186,122,0.15)" stroke="#3dba7a" stroke-width="1.5"/>
+      <ellipse cx="320" cy="140" rx="20" ry="8" fill="rgba(61,186,122,0.25)" stroke="#3dba7a"/>
+      <!-- Angle theta -->
+      <path d="M260 250 A50 50 0 0 1 295 220" fill="none" stroke="#e8a838" stroke-width="1.5"/>
+      <text x="275" y="245" fill="#e8a838" font-size="14">θ</text>
+      <!-- Precession arc -->
+      <path d="M180 300 A80 30 0 0 1 340 300" fill="none" stroke="#5b9fd4" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="170" y="330" fill="#5b9fd4" font-size="13">φ (precession)</text>
+      <!-- Spin arrow around axis -->
+      <path d="M345 110 A18 18 0 1 1 355 95" fill="none" stroke="#e8a838" stroke-width="1.5" marker-end="url(#arrowYellow)"/>
+      <text x="365" y="105" fill="#e8a838" font-size="13">ψ̇ (spin)</text>
+      <!-- Line of nodes hint -->
+      <line x1="200" y1="300" x2="320" y2="300" stroke="#9aa8bc" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="200" y="318" fill="#9aa8bc" font-size="12">line of nodes</text>
+      <defs>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#e06c75"/>
+        </marker>
+        <marker id="arrowYellow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#e8a838"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+  <p class="caption">Geometry of the heavy symmetric top: fixed point $O$, centre of mass $G$, tilt angle $\theta$, precession $\phi$, spin $\psi$.</p>
+</section>
+
+<!-- ===================== 2. KINEMATICS ===================== -->
+<section>
+  <h2>2. Angular Velocity in Euler Angles</h2>
+  <p>
+    The angular-velocity vector $\boldsymbol{\omega}$ expressed in the body-fixed principal frame
+    (with $\hat{\mathbf{e}}_3$ along the symmetry axis) is
+  </p>
+  <div class="eq">
+    \[
+    \begin{aligned}
+    \omega_1 &= \dot\theta\cos\psi + \dot\phi\sin\theta\sin\psi,\\
+    \omega_2 &= -\dot\theta\sin\psi + \dot\phi\sin\theta\cos\psi,\\
+    \omega_3 &= \dot\psi + \dot\phi\cos\theta.
+    \end{aligned}
+    \]
+  </div>
+  <p>
+    For a <em>symmetric</em> top the two transverse moments of inertia are equal: $I_1=I_2=I_\perp$,
+    while $I_3=I_\parallel$ is the moment about the symmetry axis. The rotational kinetic energy therefore simplifies to
+  </p>
+  <div class="eq">
+    \[
+    T = \frac12 I_\perp\bigl(\dot\theta^2 + \dot\phi^2\sin^2\theta\bigr)
+        + \frac12 I_\parallel\bigl(\dot\psi + \dot\phi\cos\theta\bigr)^2.
+    \]
+  </div>
+  <p>The gravitational potential (taking the zero at the level of $O$) is</p>
+  <div class="eq">
+    \[
+    V = M g \ell\cos\theta,
+    \]
+  </div>
+  <p>where $\ell=|\mathbf{r}_G|$ is the distance from the pivot to the centre of mass
+  (so $\theta=0$ is the upright position).</p>
+</section>
+
+<!-- ===================== 3. LAGRANGIAN & CONSERVED ===================== -->
+<section>
+  <h2>3. Lagrangian and Conserved Quantities</h2>
+  <p>The Lagrangian $L=T-V$ does not depend on the cyclic coordinates $\phi$ and $\psi$. Consequently their conjugate momenta are constants of the motion:</p>
+  <div class="eq">
+    \[
+    \begin{aligned}
+    p_\psi &= \frac{\partial L}{\partial\dot\psi}
+            = I_\parallel\bigl(\dot\psi + \dot\phi\cos\theta\bigr)
+            = I_\parallel\,\omega_3
+            \equiv L_3 = \text{const},\\[0.6em]
+    p_\phi &= \frac{\partial L}{\partial\dot\phi}
+            = I_\perp\dot\phi\sin^2\theta
+              + I_\parallel\bigl(\dot\psi + \dot\phi\cos\theta\bigr)\cos\theta
+            = L_Z = \text{const}.
+    \end{aligned}
+    \]
+  </div>
+  <p>
+    $L_3$ is the angular-momentum component along the body symmetry axis;
+    $L_Z$ is the component along the fixed vertical. Energy is also conserved:
+  </p>
+  <div class="eq">
+    \[
+    E = T + V = \text{const}.
+    \]
+  </div>
+  <p>Solving the two momentum equations for the rates gives</p>
+  <div class="eq">
+    \[
+    \begin{aligned}
+    \dot\phi &= \frac{L_Z - L_3\cos\theta}{I_\perp\sin^2\theta},\\[0.4em]
+    \dot\psi &= \frac{L_3}{I_\parallel}
+               - \cos\theta\,\frac{L_Z - L_3\cos\theta}{I_\perp\sin^2\theta}.
+    \end{aligned}
+    \]
+  </div>
+</section>
+
+<!-- ===================== 4. SPIN, PRECESSION, NUTATION ===================== -->
+<section>
+  <h2>4. Spin, Precession and Nutation</h2>
+
+  <h3>4.1 Spin</h3>
+  <p>
+    <strong>Spin</strong> is the rapid rotation of the top about its own symmetry axis,
+    quantified by the angular-velocity component $\omega_3=\dot\psi+\dot\phi\cos\theta$.
+    Because $L_3=I_\parallel\omega_3$ is conserved, a freely spinning symmetric top keeps a constant spin rate
+    (apart from frictional losses, which we ignore).
+  </p>
+
+  <h3>4.2 Precession</h3>
+  <p>
+    <strong>Precession</strong> is the steady (or nearly steady) rotation of the symmetry axis around the vertical,
+    described by a non-zero average $\dot\phi$. When the tilt angle $\theta$ is held fixed ($\dot\theta=0$, $\ddot\theta=0$),
+    the motion is called <em>steady precession</em> or <em>regular precession</em>.
+  </p>
+  <p>Substituting the constant-$\theta$ conditions into the $\theta$-equation of motion yields the quadratic</p>
+  <div class="eq">
+    \[
+    I_\perp\,\Omega^2\cos\theta - L_3\,\Omega + Mg\ell = 0,
+    \]
+  </div>
+  <p>where $\Omega=\dot\phi$ is the precession rate. The two roots are</p>
+  <div class="eq">
+    \[
+    \Omega_{\pm}
+    = \frac{L_3}{2I_\perp\cos\theta}
+      \Biggl(
+        1 \pm \sqrt{1 - \frac{4I_\perp Mg\ell\cos\theta}{L_3^2}}
+      \Biggr).
+    \]
+  </div>
+  <p>For a fast top ($L_3^2\gg 4I_\perp Mg\ell$) the two solutions approximate to</p>
+  <div class="eq">
+    \[
+    \begin{aligned}
+    \Omega_{\text{slow}} &\approx \frac{Mg\ell}{L_3}
+                         = \frac{Mg\ell}{I_\parallel\omega_3}
+                         \qquad\text{(slow precession)},\\[0.4em]
+    \Omega_{\text{fast}} &\approx \frac{L_3}{I_\perp\cos\theta}
+                         \qquad\text{(fast precession)}.
+    \end{aligned}
+    \]
+  </div>
+  <div class="note">
+    The slow-precession formula is the one most often quoted in elementary treatments:
+    the faster the spin, the slower the precession. Fast precession is essentially the free-top
+    (torque-free) precession modified by gravity.
+  </div>
+
+  <h3>4.3 Nutation</h3>
+  <p>
+    When $\theta$ is not held fixed, the polar angle oscillates between two turning points $\theta_{\min}$ and $\theta_{\max}$.
+    This nodding motion is called <strong>nutation</strong>. It arises because the effective potential
+  </p>
+  <div class="eq">
+    \[
+    V_{\text{eff}}(\theta)
+    = \frac{(L_Z-L_3\cos\theta)^2}{2I_\perp\sin^2\theta}
+      + \frac{L_3^2}{2I_\parallel}
+      + Mg\ell\cos\theta
+    \]
+  </div>
+  <p>
+    possesses a minimum (or a well) for sufficiently large spin. The top’s “energy”
+    $E'=E-L_3^2/(2I_\parallel)$ then lies above the bottom of the well, producing bounded oscillations in $\theta$.
+  </p>
+  <p>
+    For a fast top the nutation frequency is approximately
+  </p>
+  <div class="eq">
+    \[
+    \omega_{\text{nut}} \approx \frac{L_3}{I_\perp}
+    = \frac{I_\parallel}{I_\perp}\,\omega_3.
+    \]
+  </div>
+  <p>
+    Thus a rapidly spinning top nutates at a high frequency with a small amplitude,
+    while its average precession proceeds at the slow rate $Mg\ell/L_3$.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 520 300" width="520" height="300" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vertical -->
+      <line x1="260" y1="30" x2="260" y2="270" stroke="#5b9fd4" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <!-- Path of tip (nutation + precession) -->
+      <path d="M260 80
+               C 340 90, 380 130, 370 170
+               C 360 210, 300 230, 260 220
+               C 220 210, 160 170, 150 130
+               C 140 90, 200 70, 260 80
+               C 300 85, 330 100, 340 120"
+            fill="none" stroke="#3dba7a" stroke-width="2.5"/>
+      <!-- Average precession circle -->
+      <ellipse cx="260" cy="150" rx="110" ry="40" fill="none" stroke="#e8a838" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="375" y="145" fill="#e8a838" font-size="13">mean precession</text>
+      <!-- Labels -->
+      <text x="380" y="100" fill="#3dba7a" font-size="13">tip path</text>
+      <text x="380" y="115" fill="#3dba7a" font-size="12">(nutation + precession)</text>
+      <!-- theta range -->
+      <text x="50" y="80" fill="#9aa8bc" font-size="12">θ_min</text>
+      <text x="50" y="230" fill="#9aa8bc" font-size="12">θ_max</text>
+      <line x1="80" y1="90" x2="80" y2="210" stroke="#9aa8bc" stroke-width="1" marker-start="url(#arrowUp)" marker-end="url(#arrowDown)"/>
+      <defs>
+        <marker id="arrowUp" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+          <path d="M0,6 L3,0 L6,6 Z" fill="#9aa8bc"/>
+        </marker>
+        <marker id="arrowDown" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+          <path d="M0,0 L3,6 L6,0 Z" fill="#9aa8bc"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+  <p class="caption">Typical path traced by the tip of the symmetry axis: a combination of slow precession about the vertical and faster nutation between $\theta_{\min}$ and $\theta_{\max}$.</p>
+</section>
+
+<!-- ===================== 5. TORQUE-FREE MOTION ===================== -->
+<section>
+  <h2>5. Torque-Free Rigid Body &amp; Euler’s Equations</h2>
+  <p>
+    When external torques vanish (free rigid body, or a symmetric top spinning about its centre of mass),
+    angular momentum $\mathbf{L}$ is conserved in space and the kinetic energy $T=\frac12\boldsymbol{\omega}\cdot\mathbf{L}$ is constant.
+    In the body-fixed principal frame Euler’s equations read
+  </p>
+  <div class="eq">
+    \[
+    \begin{aligned}
+    I_1\dot\omega_1 - (I_2-I_3)\omega_2\omega_3 &= 0,\\
+    I_2\dot\omega_2 - (I_3-I_1)\omega_3\omega_1 &= 0,\\
+    I_3\dot\omega_3 - (I_1-I_2)\omega_1\omega_2 &= 0.
+    \end{aligned}
+    \]
+  </div>
+  <p>
+    For a symmetric body ($I_1=I_2$) the solution is uniform rotation of $\boldsymbol{\omega}$ about the symmetry axis
+    (body cone) while the body itself precesses about the fixed $\mathbf{L}$ direction (space cone).
+  </p>
+</section>
+
+<!-- ===================== 6. POINSOT ===================== -->
+<section>
+  <h2>6. Poinsot’s Construction — The Inertia Ellipsoid</h2>
+  <p>
+    Louis Poinsot (1834) gave a purely geometric picture of torque-free rigid-body motion that does not require
+    solving differential equations. The construction rests on two conserved scalars and one geometric observation.
+  </p>
+
+  <h3>6.1 The kinetic-energy (inertia) ellipsoid</h3>
+  <p>
+    In principal axes the rotational kinetic energy is
+  </p>
+  <div class="eq">
+    \[
+    T = \frac12\bigl(I_1\omega_1^2 + I_2\omega_2^2 + I_3\omega_3^2\bigr).
+    \]
+  </div>
+  <p>
+    Because $T$ is constant we may rewrite the equation as
+  </p>
+  <div class="eq">
+    \[
+    I_1\omega_1^2 + I_2\omega_2^2 + I_3\omega_3^2 = 2T = \text{const}.
+    \]
+  </div>
+  <p>
+    This is the equation of an ellipsoid in $\boldsymbol{\omega}$-space — the <strong>inertia ellipsoid</strong>
+    (also called the <strong>Poinsot ellipsoid</strong> or momental ellipsoid). Its semi-axes are proportional to
+    $1/\sqrt{I_i}$. Larger moment of inertia therefore corresponds to a shorter axis of the ellipsoid.
+  </p>
+
+  <h3>6.2 The angular-momentum constraint — the invariable plane</h3>
+  <p>
+    Angular momentum $\mathbf{L}=I_1\omega_1\,\hat{\mathbf{e}}_1+\dots$ is fixed in space.
+    Consequently the tip of the vector $\boldsymbol{\omega}$ must always lie on the plane
+  </p>
+  <div class="eq">
+    \[
+    \mathbf{L}\cdot\boldsymbol{\omega} = 2T = \text{const}
+    \]
+  </div>
+  <p>
+    (because $T=\frac12\mathbf{L}\cdot\boldsymbol{\omega}$). This plane, perpendicular to the fixed vector $\mathbf{L}$
+    and located at a constant distance $2T/|\mathbf{L}|$ from the origin, is called the <strong>invariable plane</strong>.
+  </p>
+
+  <h3>6.3 Tangency and rolling without slipping</h3>
+  <p>
+    At the instantaneous point of contact $\boldsymbol{\omega}$ the outward normal to the inertia ellipsoid is proportional to
+  </p>
+  <div class="eq">
+    \[
+    \nabla\bigl(I_1\omega_1^2+I_2\omega_2^2+I_3\omega_3^2\bigr)
+    = 2(I_1\omega_1,I_2\omega_2,I_3\omega_3) = 2\mathbf{L}.
+    \]
+  </div>
+  <p>
+    Thus the normal coincides with $\mathbf{L}$, which is also the normal to the invariable plane.
+    The two surfaces therefore touch <em>tangentially</em>. Moreover, the instantaneous axis $\boldsymbol{\omega}$
+    is the line joining the fixed centre of the ellipsoid to the contact point; that point has zero velocity
+    relative to the body. Consequently the ellipsoid <strong>rolls without slipping</strong> on the invariable plane,
+    its centre remaining at a fixed height above the plane.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 560 360" width="560" height="360" xmlns="http://www.w3.org/2000/svg">
+      <!-- Invariable plane (horizontal-ish) -->
+      <polygon points="40,280 280,220 520,280 280,340" fill="rgba(91,159,212,0.12)" stroke="#5b9fd4" stroke-width="1.5"/>
+      <text x="300" y="345" fill="#5b9fd4" font-size="13">invariable plane (⊥ L)</text>
+      <!-- Ellipsoid (perspective-ish ellipse) -->
+      <ellipse cx="280" cy="180" rx="130" ry="90" fill="rgba(61,186,122,0.12)" stroke="#3dba7a" stroke-width="2" transform="rotate(-12 280 180)"/>
+      <text x="380" y="120" fill="#3dba7a" font-size="13">inertia ellipsoid</text>
+      <!-- Centre O -->
+      <circle cx="280" cy="180" r="5" fill="#e8a838"/>
+      <text x="290" y="175" fill="#e8a838" font-size="13">O</text>
+      <!-- Angular velocity vector -->
+      <line x1="280" y1="180" x2="360" y2="260" stroke="#e06c75" stroke-width="2.5" marker-end="url(#arrowR)"/>
+      <text x="365" y="250" fill="#e06c75" font-size="13">ω (contact point)</text>
+      <!-- L vector -->
+      <line x1="280" y1="180" x2="280" y2="70" stroke="#e8a838" stroke-width="2" marker-end="url(#arrowY)"/>
+      <text x="290" y="85" fill="#e8a838" font-size="13">L (fixed)</text>
+      <!-- Polhode (curve on ellipsoid) -->
+      <path d="M200 160 C 230 120, 330 120, 360 160 C 340 200, 220 200, 200 160"
+            fill="none" stroke="#e8a838" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="150" y="150" fill="#e8a838" font-size="12">polhode</text>
+      <!-- Herpolhode hint on plane -->
+      <path d="M200 290 Q 280 250 360 290" fill="none" stroke="#9aa8bc" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="370" y="300" fill="#9aa8bc" font-size="12">herpolhode</text>
+      <defs>
+        <marker id="arrowR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#e06c75"/>
+        </marker>
+        <marker id="arrowY" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#e8a838"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+  <p class="caption">Poinsot’s construction: the inertia ellipsoid (fixed to the body) rolls without slipping on the invariable plane. The contact point traces the <em>polhode</em> on the ellipsoid and the <em>herpolhode</em> on the plane.</p>
+
+  <h3>6.4 Derivation summary</h3>
+  <ol>
+    <li>
+      Start from the two integrals of motion for a free rigid body:
+      \[
+      T=\tfrac12\boldsymbol{\omega}\cdot\mathbf{I}\boldsymbol{\omega}=\text{const},
+      \qquad
+      \mathbf{L}=\mathbf{I}\boldsymbol{\omega}=\text{const (in space)}.
+      \]
+    </li>
+    <li>
+      The first integral defines an ellipsoid in $\boldsymbol{\omega}$-space rigidly attached to the body
+      (the inertia/Poinsot ellipsoid).
+    </li>
+    <li>
+      The second integral forces $\boldsymbol{\omega}$ to lie on a fixed plane (the invariable plane)
+      whose normal is the conserved $\mathbf{L}$.
+    </li>
+    <li>
+      The gradient of the quadratic form that defines the ellipsoid is precisely $2\mathbf{L}$,
+      proving that the ellipsoid is always tangent to the invariable plane at the tip of $\boldsymbol{\omega}$.
+    </li>
+    <li>
+      Because the instantaneous axis is at rest relative to the body, the contact point has zero velocity
+      → pure rolling. The centre of the ellipsoid stays at constant height $2T/|\mathbf{L}|$ above the plane.
+    </li>
+  </ol>
+  <p>
+    The curve traced by the tip of $\boldsymbol{\omega}$ on the ellipsoid is the <strong>polhode</strong>;
+    the curve it traces on the invariable plane is the <strong>herpolhode</strong>.
+    The motion is quasi-periodic in general (closed polhodes only for special energy/momentum ratios).
+  </p>
+</section>
+
+<!-- ===================== 7. RELATION ===================== -->
+<section>
+  <h2>7. Relation Between the Two Pictures</h2>
+  <p>
+    Poinsot’s construction describes <em>torque-free</em> motion. A heavy top under gravity is not torque-free;
+    $\mathbf{L}$ is no longer fixed in direction (only its vertical component $L_Z$ is conserved).
+    Nevertheless the free-top language remains useful:
+  </p>
+  <ul>
+    <li>
+      For a rapidly spinning top the gravitational torque is a small perturbation.
+      The free-body cones (body cone rolling on space cone) are only slowly modulated,
+      producing the observed slow precession and rapid small-amplitude nutation.
+    </li>
+    <li>
+      Steady precession of a heavy top can be viewed as a special case in which the body cone
+      and the space cone become circular and roll at constant rates.
+    </li>
+  </ul>
+  <div class="note">
+    When the pivot is the centre of mass (or the body is in free fall), gravity produces no torque about $G$
+    and Poinsot’s construction applies exactly. The heavy top pivoted at a point offset from $G$
+    is the more general problem solved by the Lagrangian/Euler-angle methods of Sections 2–4.
+  </div>
+</section>
+
+<!-- ===================== 8. SUMMARY TABLE ===================== -->
+<section>
+  <h2>8. Quick Reference</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Quantity</th>
+        <th>Symbol / Expression</th>
+        <th>Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Spin rate</td>
+        <td>$\omega_3=\dot\psi+\dot\phi\cos\theta$</td>
+        <td>Rotation about symmetry axis</td>
+      </tr>
+      <tr>
+        <td>Precession rate</td>
+        <td>$\Omega=\dot\phi$</td>
+        <td>Rotation of axis about vertical</td>
+      </tr>
+      <tr>
+        <td>Nutation rate</td>
+        <td>$\dot\theta$ (oscillatory)</td>
+        <td>Nodding of the tilt angle</td>
+      </tr>
+      <tr>
+        <td>Slow precession (fast top)</td>
+        <td>$\Omega\approx Mg\ell/L_3$</td>
+        <td>Most common laboratory regime</td>
+      </tr>
+      <tr>
+        <td>Inertia ellipsoid</td>
+        <td>$I_1\omega_1^2+I_2\omega_2^2+I_3\omega_3^2=2T$</td>
+        <td>Poinsot surface fixed in the body</td>
+      </tr>
+      <tr>
+        <td>Invariable plane</td>
+        <td>$\mathbf{L}\cdot\boldsymbol{\omega}=2T$</td>
+        <td>Fixed plane normal to $\mathbf{L}$</td>
+      </tr>
+      <tr>
+        <td>Polhode</td>
+        <td>curve of $\boldsymbol{\omega}$ on ellipsoid</td>
+        <td>Body-frame path of instantaneous axis</td>
+      </tr>
+      <tr>
+        <td>Herpolhode</td>
+        <td>curve of $\boldsymbol{\omega}$ on plane</td>
+        <td>Space-frame path of instantaneous axis</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Self-contained educational page · Rigid-body dynamics of the symmetric top and Poinsot’s geometric construction
+</footer>
+</body>
+</html>
