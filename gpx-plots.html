@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPX viewer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#eef2ee;--ink:#17302a;--line:#d6336c;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#14221e;--ink:#e4eee9}}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px}
+button,input{font:inherit}
+#info{font-variant-numeric:tabular-nums}
+#map{flex:1;min-height:300px}
+#map{flex:none;height:60vh}
+section{padding:10px}
+.chart{position:relative;height:230px}
+#stops a{color:inherit}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <input type="file" id="file" accept=".gpx" aria-label="Choose a GPX file">
+  <button id="fit" disabled>Show whole route</button>
+  <span id="info" role="status">Choose a GPX file, or drag one onto the page.</span>
+</header>
+<div id="map"></div>
+<section>
+  <label>Plot against <select id="axis"><option value="d">Distance (km)</option><option value="m">Time (minutes)</option></select></label>
+  <div class="chart"><canvas id="eleChart"></canvas></div>
+  <div class="chart"><canvas id="spdChart"></canvas></div>
+  <h3>Stops (60 s or more within 25 m)</h3>
+  <ol id="stops"></ol>
+</section>
+<script>
+const info = document.getElementById('info'), fit = document.getElementById('fit');
+if (!window.L) info.textContent = 'The map library did not load. Check your internet connection and reload.';
+const map = L.map('map').setView([20, 0], 2);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  maxZoom: 17,
+  attribution: 'Map data © OpenStreetMap contributors, SRTM | Style © OpenTopoMap (CC-BY-SA)'
+}).addTo(map);
+L.control.scale().addTo(map);
+const layer = L.featureGroup().addTo(map);
+
+const points = (root, tag) => [...root.getElementsByTagNameNS('*', tag)]
+  .map(p => [parseFloat(p.getAttribute('lat')), parseFloat(p.getAttribute('lon'))])
+  .filter(p => p.every(Number.isFinite));
+
+async function load(file) {
+  if (!file) return;
+  const xml = new DOMParser().parseFromString(await file.text(), 'application/xml');
+  if (xml.getElementsByTagName('parsererror').length) {
+    info.textContent = 'That file could not be read as GPX.'; return;
+  }
+  // Track segments stay separate so gaps are not bridged
+  let lines = [...xml.getElementsByTagNameNS('*', 'trkseg')].map(s => points(s, 'trkpt'));
+  lines.push(...[...xml.getElementsByTagNameNS('*', 'rte')].map(r => points(r, 'rtept')));
+  lines = lines.filter(l => l.length);
+  const waypoints = [...xml.getElementsByTagNameNS('*', 'wpt')];
+  if (!lines.length && !points(xml, 'wpt').length) {
+    info.textContent = 'No tracks, routes or waypoints found in that file.'; return;
+  }
+  layer.clearLayers();
+  let metres = 0;
+  for (const line of lines) {
+    L.polyline(line, {color: '#d6336c', weight: 4}).addTo(layer);
+    for (let i = 1; i < line.length; i++) metres += map.distance(line[i-1], line[i]);
+  }
+  for (const w of waypoints) {
+    const ll = [parseFloat(w.getAttribute('lat')), parseFloat(w.getAttribute('lon'))];
+    if (!ll.every(Number.isFinite)) continue;
+    const label = document.createElement('span');
+    label.textContent = w.getElementsByTagNameNS('*', 'name')[0]?.textContent || 'Waypoint';
+    L.circleMarker(ll, {radius: 6, color: '#17302a'}).bindPopup(label).addTo(layer);
+  }
+  if (lines.length) {
+    const dot = (ll, color, text) => L.circleMarker(ll, {radius: 8, color: '#fff', fillColor: color, fillOpacity: 1})
+      .bindTooltip(text).addTo(layer);
+    dot(lines[0][0], '#2b8a3e', 'Start');
+    dot(lines.at(-1).at(-1), '#17302a', 'Finish');
+  }
+  fit.disabled = false;
+  analyse(xml);
+  showAll();
+  info.textContent = `${file.name}: ${(metres / 1000).toFixed(2)} km`;
+}
+
+const STOP_SECONDS = 60, STOP_RADIUS = 25;
+let track = [], charts = [];
+
+function analyse(xml) {
+  track = [];
+  let d = 0;
+  for (const seg of xml.getElementsByTagNameNS('*', 'trkseg')) {
+    let prev = null;
+    for (const p of seg.getElementsByTagNameNS('*', 'trkpt')) {
+      const ll = [parseFloat(p.getAttribute('lat')), parseFloat(p.getAttribute('lon'))];
+      if (!ll.every(Number.isFinite)) continue;
+      if (prev) d += map.distance(prev, ll);
+      prev = ll;
+      const value = tag => p.getElementsByTagNameNS('*', tag)[0]?.textContent;
+      track.push({ll, d, ele: parseFloat(value('ele')), t: Date.parse(value('time')) / 1000});
+    }
+  }
+  // Speed averaged over about 10 s to reduce GPS noise
+  const timed = track.filter(p => Number.isFinite(p.t));
+  for (let k = 0, a = 0, b = 0; k < timed.length; k++) {
+    while (a < k && timed[a + 1].t <= timed[k].t - 5) a++;
+    while (b < timed.length - 1 && timed[b].t < timed[k].t + 5) b++;
+    const dt = timed[b].t - timed[a].t;
+    if (dt > 0) timed[k].v = (timed[b].d - timed[a].d) / dt * 3.6;
+  }
+  const list = document.getElementById('stops');
+  list.replaceChildren();
+  for (let i = 0; i < timed.length;) {
+    let j = i + 1;
+    while (j < timed.length && map.distance(timed[i].ll, timed[j].ll) <= STOP_RADIUS) j++;
+    const secs = timed[j - 1].t - timed[i].t;
+    if (secs < STOP_SECONDS) { i++; continue; }
+    const group = timed.slice(i, j);
+    const lat = group.reduce((s, p) => s + p.ll[0], 0) / group.length;
+    const lon = group.reduce((s, p) => s + p.ll[1], 0) / group.length;
+    const text = `${lat.toFixed(5)}, ${lon.toFixed(5)}: ${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s, at ${(timed[i].d / 1000).toFixed(2)} km, from ${new Date(timed[i].t * 1000).toLocaleTimeString()}`;
+    L.circleMarker([lat, lon], {radius: 7, color: '#e8590c', fillOpacity: .8}).bindPopup(text).addTo(layer);
+    const item = document.createElement('li'), link = document.createElement('a');
+    link.href = '#map'; link.textContent = text;
+    link.onclick = () => map.setView([lat, lon], 17);
+    item.append(link); list.append(item);
+    i = j;
+  }
+  if (!list.children.length) list.textContent = timed.length ? 'No stops found.' : 'This file has no time data.';
+  plot();
+}
+
+function plot() {
+  if (!window.Chart) return;
+  charts.forEach(c => c.destroy());
+  const byTime = document.getElementById('axis').value === 'm';
+  const t0 = track.find(p => Number.isFinite(p.t))?.t;
+  const make = (id, key, label, color) => new Chart(document.getElementById(id), {
+    type: 'line',
+    data: {datasets: [{label, borderColor: color, backgroundColor: color, borderWidth: 1.5, pointRadius: 0,
+      data: track.filter(p => Number.isFinite(p[key]) && (!byTime || Number.isFinite(p.t)))
+        .map(p => ({x: byTime ? (p.t - t0) / 60 : p.d / 1000, y: p[key]}))}]},
+    options: {maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: {mode: 'nearest', axis: 'x', intersect: false},
+      scales: {x: {type: 'linear', title: {display: true, text: byTime ? 'minutes' : 'km'}}}}
+  });
+  charts = [make('eleChart', 'ele', 'Elevation (m)', '#2b8a3e'), make('spdChart', 'v', 'Speed (km/h)', '#1c7ed6')];
+}
+document.getElementById('axis').onchange = plot;
+
+const showAll = () => map.fitBounds(layer.getBounds(), {padding: [30, 30], maxZoom: 16});
+fit.onclick = showAll;
+document.getElementById('file').onchange = e => load(e.target.files[0]);
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.files[0]); });
+// Loads ?gpx=name.gpx from the link, or route.gpx by default
+const wanted = new URLSearchParams(location.search).get('gpx');
+const source = wanted || 'ktob.gpx';
+fetch(source)
+  .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+  .then(t => load({name: source.split('/').pop(), text: async () => t}))
+  .catch(() => { if (wanted) info.textContent = `Could not load ${source}. Check the file name and capital letters.`; });
+</script>
+</body>
+</html>
