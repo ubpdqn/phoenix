@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How cracks form and grow</title>
+<meta name="claude:search" content="An explainer on fracture mechanics: crack nucleation, Griffith energy balance, crack-tip stress fields, fatigue, dynamic fracture and phase-field models. It has equations and an adjustable energy curve.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef2f3;--ink:#14242e;--mute:#516570;--line:#b9c7cd;--hot:#b0235f;--cool:#0d7285;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101b22;--ink:#e3ecef;--mute:#9bb0ba;--line:#314550;--hot:#f36a9f;--cool:#5cc4d6;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101b22;--ink:#e3ecef;--mute:#9bb0ba;--line:#314550;--hot:#f36a9f;--cool:#5cc4d6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Spectral,Georgia,serif}
+main{max-width:42rem;margin:auto;padding:2rem 1.2rem}
+h1,h2{font-family:Archivo,sans-serif;line-height:1.1}
+h1{font-size:clamp(2.6rem,11vw,4.5rem);font-weight:800;margin:0 0 1rem;letter-spacing:-.03em}
+h2{font-size:1.5rem;font-weight:800;margin:3rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+svg.fig{width:100%;height:auto;display:block}
+.m{overflow-x:auto;overflow-y:hidden}
+small,figcaption{color:var(--mute);font-size:.85rem}
+figure{margin:1.5rem 0}
+input{width:100%;accent-color:var(--hot)}
+</style>
+<script>MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}}</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</head><body><main>
+<h1>How cracks form and grow</h1>
+<p>A crack is a competition between the elastic energy a body can release and the energy needed to make new surface. Its tip concentrates stress so strongly that a tiny flaw can decide the fate of a large structure.</p>
+
+<h2>Why real solids are weak</h2>
+<p>Pulling apart two planes of atoms should take a stress of order</p>
+<div class="m">\[\sigma_{th}\approx\sqrt{\frac{E\gamma}{a_0}}\sim\frac{E}{10},\]</div>
+<p>where \(E\) is Young’s modulus, \(\gamma\) the surface energy and \(a_0\) the atomic spacing. Glass usually fails far below this, because flaws amplify stress. For an elliptical hole of half-length \(a\) and tip radius \(\rho\), Inglis (1913) found</p>
+<div class="m">\[\sigma_{\max}=\sigma\left(1+2\sqrt{a/\rho}\right).\]</div>
+
+<h2>How cracks are born</h2>
+<p>Brittle solids already contain scratches, pores and inclusions. In metals, dislocations pile up at grain boundaries, voids open around inclusions, and cyclic loading carves persistent slip bands into surface notches.</p>
+<p>Because the worst flaw controls failure, strength is statistical and depends on size. Weibull’s weakest-link law for a volume \(V\) is</p>
+<div class="m">\[P_f=1-\exp\!\left[-\frac{V}{V_0}\left(\frac{\sigma}{\sigma_0}\right)^{m}\right].\]</div>
+
+<h2>Griffith’s energy balance</h2>
+<p>For a crack of length \(2a\) in a thin plate under remote tension \(\sigma\), the change in energy per unit thickness is</p>
+<div class="m">\[U(a)=\underbrace{4\gamma a}_{\text{new surface}}-\underbrace{\frac{\pi\sigma^2a^2}{E}}_{\text{elastic release}}.\]</div>
+<p>The maximum, \(dU/da=0\), is the point of no return:</p>
+<div class="m">\[\sigma_f=\sqrt{\frac{2E\gamma}{\pi a}}.\]</div>
+<figure>
+<label for="s">Applied stress: <b id="v"></b></label>
+<input id="s" type="range" min="80" max="150" value="100">
+<svg class="fig" viewBox="0 0 400 240" role="img" aria-label="Energy against crack half-length">
+<path d="M30 10V230M30 150H395" stroke="var(--line)" fill="none"/>
+<path id="c" fill="none" stroke="var(--hot)" stroke-width="3"/>
+<circle id="p" r="6" fill="var(--cool)"/>
+<g fill="var(--mute)" font-size="13"><text x="36" y="18">energy U</text><text x="270" y="168">half-length a, 0–8 µm</text></g>
+</svg>
+<figcaption id="out" aria-live="polite"></figcaption>
+<small>Glass, with E = 70 GPa and γ = 1 J/m². Shorter cracks than the peak are stable against growth; longer ones run.</small>
+</figure>
+
+<h2>The field at the crack tip</h2>
+<p>Linear elasticity in two dimensions reduces to the biharmonic equation for the Airy stress function, \(\nabla^4\Phi=0\). With traction-free crack faces, Williams’ eigenfunction expansion gives a leading \(r^{-1/2}\) singularity. For opening mode I:</p>
+<div class="m">\[\begin{pmatrix}\sigma_{xx}\\\sigma_{yy}\\\sigma_{xy}\end{pmatrix}=\frac{K_I}{\sqrt{2\pi r}}\cos\frac\theta2\begin{pmatrix}1-\sin\frac\theta2\sin\frac{3\theta}2\\1+\sin\frac\theta2\sin\frac{3\theta}2\\\sin\frac\theta2\cos\frac{3\theta}2\end{pmatrix}\]</div>
+<p>All the geometry and loading enter through one number, the stress intensity factor. For the crack above, \(K_I=\sigma\sqrt{\pi a}\). Modes II (in-plane shear) and III (out-of-plane shear) have their own factors.</p>
+<p>Irwin linked this local view to Griffith’s global one through the energy release rate:</p>
+<div class="m">\[G=\frac{K_I^2}{E'},\qquad E'=\begin{cases}E&\text{plane stress}\\E/(1-\nu^2)&\text{plane strain}\end{cases}\]</div>
+<p>The crack grows when \(G\ge G_c\), or equivalently \(K_I\ge K_{Ic}\). Typical toughness is below 1 MPa√m for silica glass and tens to over 100 for structural metals.</p>
+
+<h2>When the material yields</h2>
+<p>No real stress is infinite. A metal yields within a zone of size roughly \(r_p\approx\frac{1}{2\pi}(K_I/\sigma_Y)^2\) in plane stress, and the plastic work there usually dwarfs \(\gamma\). If the zone is not small, use Rice’s path-independent integral, with strain energy density \(W\) and traction \(\mathbf T\):</p>
+<div class="m">\[J=\oint_\Gamma\left(W\,dy-\mathbf T\cdot\frac{\partial\mathbf u}{\partial x}\,ds\right)\]</div>
+<p>Path independence holds for (nonlinear) elasticity with no body forces and traction-free faces, so it assumes no unloading.</p>
+
+<h2>Slow growth and direction</h2>
+<p>Under cyclic load a crack advances even when \(K_{\max}<K_{Ic}\). Over the middle range of growth rates, Paris’ empirical law holds, with \(m\approx2\text{–}4\) for many metals:</p>
+<div class="m">\[\frac{da}{dN}=C\,(\Delta K)^m\]</div>
+<p>A crack under mixed loading tends to turn toward the direction of maximum hoop stress, which relieves the shear at its tip. In pure mode II the predicted kink is about 70.5°.</p>
+
+<h2>Fast fracture</h2>
+<p>Once running, inertia matters. The Rayleigh surface wave speed \(c_R\) is the theoretical limit for a mode I crack. Freund’s analysis gives approximately</p>
+<div class="m">\[G_{dyn}\approx\left(1-\frac{v}{c_R}\right)G_{static}\;\Rightarrow\;v\approx c_R\left(1-\frac{G_c}{G_{static}}\right).\]</div>
+<p>In brittle amorphous solids the tip typically becomes unstable well before that limit, near \(0.4\,c_R\). It sprouts micro-branches, roughens the surface and can fork.</p>
+
+<h2>Computing crack paths</h2>
+<p>Griffith’s theory does not say where a crack starts in a flawless body, or what path it takes. Phase-field models, building on Francfort and Marigo’s variational formulation, smear the crack into a damage field \(d\in[0,1]\) of width \(\ell\) and minimise</p>
+<div class="m">\[\mathcal E=\int_\Omega(1-d)^2\psi(\boldsymbol\varepsilon)\,dV+G_c\int_\Omega\left(\frac{d^2}{2\ell}+\frac\ell2|\nabla d|^2\right)dV.\]</div>
+<p>Branching and merging then emerge without tracking the crack surface. Practical versions split \(\psi\) so that compression does not cause damage.</p>
+</main>
+<script>
+const s=document.getElementById('s');
+function draw(){
+const S=s.value*1e6,E=7e10,y=u=>150-u*4e6;let d='';
+for(let i=0;i<=160;i++){const a=i*5e-8,u=4*a-Math.PI*S*S*a*a/E;if(y(u)>232)break;d+=(i?'L':'M')+(30+a*45e6)+' '+y(u)}
+const ac=2*E/(Math.PI*S*S);
+document.getElementById('c').setAttribute('d',d);
+const p=document.getElementById('p');p.setAttribute('cx',30+ac*45e6);p.setAttribute('cy',y(2*ac));
+document.getElementById('v').textContent=s.value+' MPa';
+document.getElementById('out').textContent='Critical half-length: '+(ac*1e6).toFixed(1)+' µm';
+}
+s.oninput=draw;draw();
+</script>
+</body></html>

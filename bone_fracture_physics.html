@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics of Bone Fracture</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e7ecf3;
+      --muted: #9aa7b8;
+      --accent: #5b9fd4;
+      --accent2: #e8a87c;
+      --border: #2a3647;
+      --success: #7dcea0;
+      --danger: #e07470;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.2rem 0 0.9rem;
+      color: var(--accent);
+      border-left: 3px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 1.4rem 0 0.5rem;
+      color: var(--accent2);
+    }
+
+    p {
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+
+    .card.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, #1a2332 0%, #1e2a3d 100%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #243044;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .formula {
+      background: #121820;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.05rem;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .formula .note {
+      display: block;
+      margin-top: 0.5rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    ul, ol {
+      margin: 0.6rem 0 1.2rem 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #2a3a50;
+      color: var(--accent);
+      font-size: 0.8rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-right: 0.3rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent2);
+      background: #1e2530;
+      padding: 0.9rem 1.1rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .callout strong {
+      color: var(--accent2);
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .diagram {
+      background: #121820;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .diagram svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .key-value {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .key-value:last-child {
+      border-bottom: none;
+    }
+
+    .key-value span:last-child {
+      color: var(--success);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Physics of Bone Fracture</h1>
+      <p class="subtitle">Tensile &amp; compressive strength • Force &amp; energy • Torque &amp; rotational mechanisms</p>
+    </header>
+
+    <!-- 1. Introduction -->
+    <h2>1. Bone as a Material</h2>
+    <p>
+      Bone is a hierarchical composite of collagen (tough, ductile organic phase) and hydroxyapatite mineral (stiff, brittle inorganic phase). This combination gives bone both strength and a degree of toughness that pure ceramics lack. Cortical (compact) bone forms the dense outer shell of long bones; trabecular (cancellous) bone forms the porous interior.
+    </p>
+    <p>
+      Fracture occurs when the local stress exceeds the material’s ultimate strength in a particular loading mode, or when accumulated microdamage reduces residual strength enough for a crack to propagate unstably.
+    </p>
+
+    <!-- 2. Stress, strain, modulus -->
+    <h2>2. Stress, Strain and Stiffness</h2>
+    <p>
+      <strong>Stress</strong> (σ) is force per unit area: σ = F / A. Units are pascals (Pa) or, more commonly for bone, megapascals (MPa).
+    </p>
+    <p>
+      <strong>Strain</strong> (ε) is the relative change in length: ε = ΔL / L₀ (dimensionless, often expressed as a percentage).
+    </p>
+    <p>
+      In the linear-elastic regime, stress and strain are related by <strong>Young’s modulus</strong> E:
+    </p>
+    <div class="formula">
+      σ = E · ε
+      <span class="note">Hooke’s law (valid up to the yield point)</span>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Typical Young’s modulus (cortical bone, longitudinal)</h3>
+      <div class="key-value"><span>Human cortical bone</span><span>≈ 15–20 GPa</span></div>
+      <div class="key-value"><span>Transverse direction</span><span>≈ 9–12 GPa</span></div>
+      <div class="key-value"><span>Trabecular bone</span><span>≈ 0.1–3 GPa (highly variable)</span></div>
+    </div>
+
+    <p>
+      Bone is anisotropic: it is stiffer and stronger along the long axis (aligned with osteons) than transversely.
+    </p>
+
+    <!-- 3. Tensile vs compressive strength -->
+    <h2>3. Tensile and Compressive Strength</h2>
+    <p>
+      Bone is stronger in compression than in tension. Under pure tension it fails by crack opening; under compression it fails by shear and local buckling/crushing.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Property (cortical, longitudinal)</th>
+          <th>Typical value (human)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ultimate tensile strength</td>
+          <td>≈ 120–135 MPa</td>
+        </tr>
+        <tr>
+          <td>Tensile yield stress</td>
+          <td>≈ 110–115 MPa</td>
+        </tr>
+        <tr>
+          <td>Ultimate compressive strength</td>
+          <td>≈ 180–205 MPa</td>
+        </tr>
+        <tr>
+          <td>Compressive yield stress</td>
+          <td>≈ 180 MPa</td>
+        </tr>
+        <tr>
+          <td>Shear strength</td>
+          <td>≈ 65–70 MPa</td>
+        </tr>
+        <tr>
+          <td>Ultimate tensile strain</td>
+          <td>≈ 1.5–3 %</td>
+        </tr>
+        <tr>
+          <td>Ultimate compressive strain</td>
+          <td>≈ 1.5–2 %</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Key point:</strong> Because bone is weaker in tension, most fractures of long bones initiate on the tensile side of a bending load, even when the overall loading appears compressive.
+    </div>
+
+    <h3>Why the difference?</h3>
+    <ul>
+      <li>Collagen fibres resist tension effectively but can buckle or debond under compression.</li>
+      <li>Mineral provides high compressive resistance.</li>
+      <li>Microstructure (osteons, cement lines) creates preferred paths for tensile cracks.</li>
+    </ul>
+
+    <!-- 4. Force required -->
+    <h2>4. Force Required for Fracture</h2>
+    <p>
+      The force needed to break a whole bone depends on both the material strength and the geometry (cross-sectional area and shape).
+    </p>
+    <div class="formula">
+      F<sub>fracture</sub> ≈ σ<sub>ult</sub> · A<sub>eff</sub>
+      <span class="note">Order-of-magnitude estimate for pure axial loading; bending and torsion require moment of inertia</span>
+    </div>
+
+    <div class="card highlight">
+      <h3 style="margin-top:0">Example estimates (adult long bones)</h3>
+      <ul>
+        <li><strong>Tibia / femur mid-shaft</strong> under pure tension or compression: several kilonewtons (often 5–15 kN depending on cross-section and individual).</li>
+        <li>In everyday falls the peak forces are usually lower, but the energy and rate of loading, plus the presence of bending/torsion, determine whether fracture occurs.</li>
+      </ul>
+    </div>
+
+    <p>
+      Geometry matters enormously: a larger outer diameter and thicker cortex raise the second moment of area (for bending) and polar moment of area (for torsion), dramatically increasing the load a bone can carry before the critical stress is reached at the outer fibres.
+    </p>
+
+    <!-- 5. Energy -->
+    <h2>5. Energy Required for Fracture</h2>
+    <p>
+      Toughness is the energy absorbed per unit volume (or the work done) before failure. On a stress–strain curve it is the area under the curve up to fracture.
+    </p>
+    <div class="formula">
+      U = ∫ σ dε &nbsp;&nbsp;(energy density)
+      <span class="note">Total energy ≈ energy density × volume of the highly stressed region</span>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Typical energy values</h3>
+      <div class="key-value"><span>Energy to fracture adult tibia or femur shaft</span><span>≈ 15 J</span></div>
+      <div class="key-value"><span>Potential energy of 70 kg person falling from standing height</span><span>≈ 500 J</span></div>
+      <div class="key-value"><span>Fracture energy (G<sub>c</sub>) of cortical bone</span><span>≈ 1–2 kJ m<sup>−2</sup></span></div>
+    </div>
+
+    <p>
+      The large discrepancy between the energy available in a fall (~500 J) and the energy needed to break a bare bone (~15 J) is normally absorbed by soft tissues, eccentric muscle action, and joint motion. When that protective capacity is overwhelmed (high-energy trauma, osteoporosis, awkward landing), fracture occurs.
+    </p>
+    <p>
+      Rate dependence is important: bone is viscoelastic. Higher strain rates generally increase apparent strength and stiffness but can reduce toughness, favouring more brittle fracture patterns.
+    </p>
+
+    <!-- 6. Bending -->
+    <h2>6. Bending Mechanics</h2>
+    <p>
+      Everyday loading of long bones is dominated by bending. In pure bending the stress varies linearly across the cross-section:
+    </p>
+    <div class="formula">
+      σ = M · y / I
+      <span class="note">M = bending moment, y = distance from neutral axis, I = second moment of area</span>
+    </div>
+    <ul>
+      <li>One side of the bone is in tension, the opposite side in compression.</li>
+      <li>Failure almost always starts on the tensile face (transverse or slightly oblique fracture).</li>
+      <li>If compression is high enough, a butterfly fragment can form on the compressive side.</li>
+    </ul>
+
+    <!-- 7. Torque / torsion -->
+    <h2>7. Torque and Rotational (Torsional) Fracture</h2>
+    <p>
+      Torsion is one of the most clinically important mechanisms, especially for spiral fractures of the tibia, femur and humerus.
+    </p>
+
+    <h3>Stress state under pure torsion</h3>
+    <p>
+      A torque T applied about the long axis produces pure shear stress that increases with radial distance from the centre:
+    </p>
+    <div class="formula">
+      τ = T · r / J
+      <span class="note">τ = shear stress, r = radial distance, J = polar moment of inertia</span>
+    </div>
+    <p>
+      On a plane at 45° to the long axis the shear stress resolves into equal tensile and compressive principal stresses. Because bone is weaker in tension, the crack opens perpendicular to the maximum tensile principal stress, producing the classic spiral (helical) fracture line at roughly 45° to the bone axis.
+    </p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <!-- Bone cylinder -->
+        <rect x="80" y="40" width="240" height="50" rx="8" fill="#2a3a50" stroke="#5b9fd4" stroke-width="2"/>
+        <text x="200" y="70" text-anchor="middle" fill="#9aa7b8" font-size="12">Long bone</text>
+        <!-- Torque arrows -->
+        <path d="M70 65 Q50 40 70 15" fill="none" stroke="#e8a87c" stroke-width="2"/>
+        <polygon points="70,15 64,22 76,22" fill="#e8a87c"/>
+        <path d="M330 65 Q350 90 330 115" fill="none" stroke="#e8a87c" stroke-width="2"/>
+        <polygon points="330,115 324,108 336,108" fill="#e8a87c"/>
+        <text x="40" y="45" fill="#e8a87c" font-size="11">Torque</text>
+        <text x="345" y="100" fill="#e8a87c" font-size="11">Torque</text>
+        <!-- Spiral line -->
+        <path d="M100 90 Q150 130 200 110 T300 130" fill="none" stroke="#e07470" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <text x="200" y="155" text-anchor="middle" fill="#e07470" font-size="12">Spiral fracture path (~45°)</text>
+      </svg>
+      <p style="margin-top:0.5rem">Torsion creates shear → principal tension at ~45° → spiral crack</p>
+    </div>
+
+    <h3>Why spiral fractures occur at relatively low energy</h3>
+    <ul>
+      <li>Shear strength of cortical bone is only ~65–70 MPa — substantially lower than tensile or compressive strength.</li>
+      <li>The polar moment of inertia J scales with the fourth power of radius, so thin or osteoporotic cortices lose torsional resistance rapidly.</li>
+      <li>Experimental studies show that the energy (or torque) required to produce a spiral fracture is often roughly half that needed for a transverse fracture under bending.</li>
+    </ul>
+
+    <div class="card">
+      <h3 style="margin-top:0">Typical torsional properties</h3>
+      <div class="key-value"><span>Shear modulus (G)</span><span>≈ 3.5 GPa</span></div>
+      <div class="key-value"><span>Ultimate shear stress</span><span>≈ 65–70 MPa</span></div>
+      <div class="key-value"><span>Ultimate torsional strain</span><span>≈ 2.5–3 %</span></div>
+    </div>
+
+    <h3>Combined loading</h3>
+    <p>
+      Real injuries rarely involve pure torsion. Axial compression or tension superimposed on torque changes the angle of the spiral and the energy required:
+    </p>
+    <ul>
+      <li>Additional axial tension tends to increase the helix angle and can lower the torque needed to fail.</li>
+      <li>Axial compression tends to decrease the helix angle.</li>
+    </ul>
+
+    <!-- 8. Fracture patterns summary -->
+    <h2>8. Loading Mode → Fracture Pattern</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Primary loading</th>
+          <th>Typical fracture morphology</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pure tension</td>
+          <td>Transverse</td>
+        </tr>
+        <tr>
+          <td>Pure compression</td>
+          <td>Oblique / shear, sometimes crush</td>
+        </tr>
+        <tr>
+          <td>Bending</td>
+          <td>Transverse (tensile side); butterfly fragment possible</td>
+        </tr>
+        <tr>
+          <td>Torsion</td>
+          <td>Spiral (helical) at ~30–45°</td>
+        </tr>
+        <tr>
+          <td>Combined bending + torsion</td>
+          <td>Oblique-spiral, often with butterfly or wedge</td>
+        </tr>
+        <tr>
+          <td>High-energy impact</td>
+          <td>Comminuted (multiple fragments)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 9. Factors that reduce strength -->
+    <h2>9. Factors That Lower Fracture Resistance</h2>
+    <ul>
+      <li><strong>Age / osteoporosis</strong> — reduced mineral density and cortical thickness lower both force and energy capacity.</li>
+      <li><strong>Geometry</strong> — smaller diameter or thinner cortex dramatically reduces section modulus and polar moment.</li>
+      <li><strong>Microdamage accumulation</strong> — fatigue from repetitive loading creates microcracks that act as stress concentrators.</li>
+      <li><strong>Strain rate</strong> — very high rates can produce more brittle behaviour.</li>
+      <li><strong>Orientation</strong> — transverse loading is weaker than longitudinal loading.</li>
+      <li><strong>Disease / drugs</strong> — conditions that alter collagen or mineral quality reduce toughness.</li>
+    </ul>
+
+    <!-- 10. Summary -->
+    <h2>10. Summary</h2>
+    <div class="card highlight">
+      <ul style="margin-bottom:0">
+        <li>Bone is anisotropic and stronger in compression (~200 MPa) than tension (~130 MPa) or shear (~70 MPa).</li>
+        <li>Young’s modulus of cortical bone is ~15–20 GPa along the long axis.</li>
+        <li>Only ~15 J is needed to fracture a typical adult long-bone shaft, yet everyday falls release far more energy; soft tissue and muscle action usually protect the bone.</li>
+        <li>Bending produces tension on one side → transverse fractures start there.</li>
+        <li>Torsion produces shear that resolves into 45° tension → classic spiral fractures, often at lower energy than pure bending fractures.</li>
+        <li>Geometry (diameter, cortical thickness) is as important as material strength in determining whole-bone resistance to fracture.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Values are approximate averages for healthy adult human cortical bone and vary with age, sex, anatomical site, and testing conditions.<br>
+      Educational summary of bone biomechanics — not medical advice.
+    </footer>
+  </div>
+</body>
+</html>

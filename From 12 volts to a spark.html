@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From 12 volts to a spark</title>
+<meta name="claude:search" content="An explainer of how a car ignition coil turns a 12 V battery supply into a spark. It covers Faraday's law, air ionization and spark plug gap, with a Paschen's law breakdown voltage calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f7;--ink:#17222e;--mute:#526273;--line:#c5ced8;--spark:#4838d1;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a26;--ink:#e8edf3;--mute:#9eafc1;--line:#304256;--spark:#a99dff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a26;--ink:#e8edf3;--mute:#9eafc1;--line:#304256;--spark:#a99dff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:1.5rem 1.1rem 3rem}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.15}
+h1{font-size:2.6rem;margin:0 0 .5rem}
+h2{font-size:1.5rem;margin:2.2rem 0 .4rem;border-top:2px solid var(--line);padding-top:.8rem}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.big{font:600 2.8rem "Barlow Condensed",sans-serif;color:var(--spark)}
+label{display:block;margin:.6rem 0}input{width:100%;accent-color:var(--spark)}
+small{color:var(--mute)}
+</style>
+<script>MathJax={svg:{fontCache:'global'}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</head>
+<body><main>
+<h1>From 12 volts to a spark</h1>
+<p>The battery does not reach spark voltage directly. It stores energy in a magnetic field, and a fast switch-off releases that energy as a high-voltage pulse.</p>
+<p><strong>12 V battery → primary winding → switch opens → field collapses → secondary winding → plug gap</strong></p>
+
+<figure style="margin:1.5rem 0">
+<svg viewBox="0 0 360 390" role="img" aria-label="Ignition circuit: battery, switch, coil primary and secondary, transistor and spark plug" style="width:100%;height:auto;font:13px Barlow,sans-serif">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M40 180V60H70M100 60H150V100M150 220V260M150 304V350M40 196V350H315M202 220V350M315 278V350"/>
+<path d="M70 60L96 46"/>
+<path d="M24 180H56M32 196H48" stroke-width="4"/>
+<path d="M150 100" /><path d="M150 100a10 10 0 0 0 0 20a10 10 0 0 0 0 20a10 10 0 0 0 0 20a10 10 0 0 0 0 20a10 10 0 0 0 0 20a10 10 0 0 0 0 20"/>
+<path d="M172 96V224M180 96V224"/>
+<path d="M202 100a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10"/>
+<rect x="126" y="260" width="48" height="44" rx="4"/>
+<path d="M294 162H336V190H326V232H304V190H294Z"/>
+<path d="M315 232V252M315 278H336V232H326"/>
+</g>
+<path d="M202 100V30H315V162" fill="none" stroke="var(--spark)" stroke-width="3"/>
+<path d="M315 254l-6 8h11l-6 12" fill="none" stroke="var(--spark)" stroke-width="2.5"/>
+<g fill="currentColor" text-anchor="middle">
+<text x="42" y="172">+</text><text x="42" y="216">−</text><text x="40" y="370">Battery 12 V</text>
+<text x="85" y="36">Ignition switch</text>
+<text x="110" y="140">Primary</text><text x="110" y="157">Nₚ turns</text><text x="110" y="174">~300 V</text>
+<text x="245" y="140">Secondary</text><text x="245" y="157">Nₛ ≈ 100 Nₚ</text><text x="245" y="174">≤30 kV</text>
+<text x="176" y="88">Iron core</text>
+<text x="150" y="280">ECU</text><text x="150" y="296">switch</text>
+<text x="258" y="22">High-tension lead</text>
+<text x="315" y="154">Spark plug</text>
+<text x="275" y="262">Gap d</text><text x="275" y="279">≈1 mm</text>
+<text x="180" y="370">Common ground (chassis)</text>
+</g>
+</svg>
+<figcaption><small>Current charges the primary while the ECU switch is closed. When it opens, the flux collapses and the secondary drives the spark. Simplified: capacitor and protection parts are left out.</small></figcaption>
+</figure>
+
+<h2>1. Charge the primary (dwell)</h2>
+<p>The engine control unit closes a transistor and current builds in the primary.</p>
+\[i(t)=\frac{V}{R}\left(1-e^{-tR/L}\right)\qquad U=\tfrac12 Li^2\]
+<p>Example: \(V=12\) V, \(R=1.2\ \Omega\), \(L=6\) mH, dwell 5 ms. Then \(i\approx 6.3\) A and \(U\approx 0.12\) J.</p>
+
+<h2>2. Open the switch (Faraday’s law)</h2>
+\[\mathcal E=-N\frac{d\Phi}{dt}\]
+<p>Current is interrupted in microseconds, so the flux changes very fast. The primary briefly rises to about 300–400 V. Both windings share the iron core’s flux, so with a turns ratio near 100:1:</p>
+\[V_s\approx\frac{N_s}{N_p}V_p\approx 100\times 300\ \text{V}=30\ \text{kV}\]
+<p>Voltage goes up and current comes down. Energy is not created. A transformer fed steady 12 V DC would give no output at all, and even 100 × 12 V is only 1.2 kV. The 30 kV is the available peak; the voltage only climbs until the gap breaks down.</p>
+
+<h2>3. Ionize the gas</h2>
+<p>Removing an electron takes about 15.6 eV for N₂ and 12.1 eV for O₂. A free electron must gain that energy from the field between collisions:</p>
+\[eE\lambda \ge W_i\]
+<p>With \(\lambda\approx0.4\ \mu\)m at 1 atm, this simple estimate gives \(E\approx 4\times10^7\) V/m. Real air breaks down near \(3\times10^6\) V/m, because a few electrons travel much farther than average and each ionization frees another electron. The result is an avalanche:</p>
+\[n(x)=n_0e^{\alpha x}\]
+
+<h2>4. Break down the gap (Paschen’s law)</h2>
+\[V_b=\frac{Bpd}{\ln(Apd)-\ln\left[\ln\left(1+1/\gamma\right)\right]}\]
+<p>For air, \(A=11.25\ \text{Pa}^{-1}\text{m}^{-1}\), \(B=274\ \text{V}\,\text{Pa}^{-1}\text{m}^{-1}\), \(\gamma\approx0.01\). Here \(d\) is the gap and \(p\) is scaled to 293 K, since gas density is what matters. Typical plug gaps are 0.7–1.1 mm; use the figure in your vehicle manual.</p>
+<label>Gap: <b id="dv"></b><input id="d" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<label>Cylinder pressure at spark: <b id="pv"></b><input id="p" type="range" min="1" max="20" step="0.5" value="10"></label>
+<label>Gas temperature: <b id="tv"></b><input id="t" type="range" min="293" max="900" step="1" value="650"></label>
+<div class="big" id="v" aria-live="polite"></div>
+<div id="m"></div>
+<small>An estimate for air between flat electrodes. Electrode shape, fuel mixture and wear shift the real value.</small>
+
+<h2>How it stays safe</h2>
+<p>Thick secondary insulation, a ceramic plug insulator and boots keep the pulse on its intended path. The transistor limits primary voltage and current, and resistor plugs reduce radio interference. The high-voltage side can still injure: never hold a plug lead or test a spark by hand, and switch the ignition off before working on it.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+function f(){
+const d=+$('d').value,p=+$('p').value,T=+$('t').value,pd=p*1e5*293/T*d/1000;
+const V=274*pd/(Math.log(11.25*pd)-Math.log(Math.log(101)))/1000;
+$('dv').textContent=d.toFixed(2)+' mm';$('pv').textContent=p+' bar';$('tv').textContent=T+' K';
+$('v').textContent=V.toFixed(1)+' kV';
+$('m').textContent='Mean field '+(V/d).toFixed(1)+' MV/m. '+(V<30?'A 30 kV coil can fire this gap.':'This exceeds 30 kV, so expect a misfire.');
+}
+['d','p','t'].forEach(i=>$(i).oninput=f);f();
+</script>
+</body></html>
